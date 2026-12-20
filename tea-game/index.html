@@ -93,6 +93,7 @@ a{color:var(--leaf)}
   <button data-tab="farm" onclick="go('farm')"><span>🌱</span>茶園</button>
   <button data-tab="store" onclick="go('store')"><span>📦</span>倉庫</button>
   <button data-tab="wallet" onclick="go('wallet')"><span>💰</span>錢包</button>
+  <button data-tab="rules" onclick="go('rules')"><span>📖</span>規則</button>
 </div></nav>
 
 <div class="mask" id="mask" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
@@ -143,7 +144,7 @@ function go(t){tab=t;stopRun();render()}
 function render(){
   $('bal').textContent=fmt(S.bal);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  $('view').innerHTML = tab==='farm'?farmView():tab==='store'?storeView():walletView();
+  $('view').innerHTML = tab==='farm'?farmView():tab==='store'?storeView():tab==='rules'?rulesView():walletView();
   if(tab==='farm'&&S.plot&&S.plot.bought) startRun();
 }
 
@@ -375,8 +376,8 @@ function startRun(){
       }
       if(k>=1){
         const miss=spawned-hit;
-        if(s.type==='pick'){const r=spawned?hit/spawned:1;p.q=Math.max(.3,p.q-(1-r)*.15);toast(`採收 ${hit}/${spawned} 片嫩葉`)}
-        else p.q=Math.max(.3,p.q-miss*.025);
+        if(s.type==='pick'){const r=spawned?hit/spawned:1;p.q=Math.max(RULE.qMin,p.q-(1-r)*RULE.pickMax);toast(`採收 ${hit}/${spawned} 片嫩葉`)}
+        else p.q=Math.max(RULE.qMin,p.q-miss*RULE.growMiss);
         nextStage();
       }
     },250)};
@@ -389,8 +390,8 @@ function startRun(){
 }
 function stopGauge(){
   if(!run)return;const off=Math.abs(run.x-50);const p=S.plot;
-  const loss=off<=10?0:Math.min(.12,(off-10)/40*.12);p.q=Math.max(.3,p.q-loss);
-  toast(off<=10?'完美火候！':off<=25?'還不錯':'火候偏差，品質下降');nextStage();
+  const loss=off<=RULE.gaugeSafe?0:Math.min(RULE.gaugeMax,(off-RULE.gaugeSafe)/40*RULE.gaugeMax);p.q=Math.max(RULE.qMin,p.q-loss);
+  toast(off<=RULE.gaugeSafe?'完美火候！':off<=25?'還不錯':'火候偏差，品質下降');nextStage();
 }
 function speed(){
   if(S.bal<SPEEDUP){toast('茶幣不足');openTopup(SPEEDUP-S.bal);return}
@@ -474,11 +475,94 @@ function doWithdraw(){
   if(!$('wb').value){toast('請填銀行帳號');return}
   S.bal-=a;log(`提領現金 NT$${fmt(a)}`,-a);save();closeSheet();toast('提領申請已送出（示範）');render();
 }
-function resetAll(){if(confirm('確定清除所有進度？')){localStorage.removeItem(KEY);S={bal:0,plot:null,packs:[],log:[],seq:1};go('farm')}}
+function resetAll(){if(confirm('確定清除所有進度？')){localStorage.removeItem(KEY);S={bal:0,plot:null,packs:[],log:[],seq:1};go('farm');intro(0)}}
 
 function sheet(h){$('sheet').innerHTML=h;$('mask').classList.add('on')}
 function closeSheet(){$('mask').classList.remove('on')}
+/* ===== 遊戲規則（數字一律讀上方設定，改參數規則就會跟著變）===== */
+const RULE = {
+  growMiss:.025,   // 照顧關卡：每漏掉一個事件扣的品質
+  pickMax:.15,     // 採茶關卡：全部沒採到最多扣的品質
+  gaugeSafe:10,    // 火候關卡：離中心 ±10 以內不扣分
+  gaugeMax:.12,    // 火候關卡：最多扣的品質
+  qMin:.3,         // 品質下限
+};
+const pct=v=>Math.round(v*1000)/10+'%';
+function rulesView(){
+  const ex=TEAS.find(t=>t.id==='red')||TEAS[0];
+  const q=[1,.9,.75,.6,.3];
+  const net=(t,qq)=>Math.round(t.price*(.7+.45*qq)*(1-FEE));
+  const allCost=t=>STAGES.reduce((a,s)=>a+cost(t,s),0);
+  const breakeven=((.9/(1-FEE))-.7)/.45;
+  return `<section>
+  <div class="card"><h2>🎯 遊戲目標</h2>
+    <p>從租一塊高山茶園開始，親手完成 <b>${STAGES.length} 道工序</b>，最後收成<b>茶葉一包</b>。收成的茶可以<b>申請出貨</b>寄到家，或依品質<b>轉賣</b>換回茶幣，茶幣滿 ${MIN_WITHDRAW} 可以<b>提領現金</b>。</p></div>
+
+  <div class="card"><h2>🔁 遊戲流程</h2>
+    <div class="row"><span>① 儲值茶幣</span><span class="mute">1 茶幣 = NT$1</span></div>
+    <div class="row"><span>② 選一款茶</span><span class="mute">${TEAS.length} 款，茶區、價格不同</span></div>
+    <div class="row"><span>③ 每關先買配件</span><span class="mute">買了才能進行該工序</span></div>
+    <div class="row"><span>④ 完成小遊戲</span><span class="mute">表現決定品質</span></div>
+    <div class="row"><span>⑤ 收成一包茶</span><span class="mute">放進倉庫</span></div>
+    <div class="row"><span>⑥ 出貨或轉賣</span><span class="mute">轉賣得茶幣，可提領</span></div></div>
+
+  <div class="card"><h2>🍵 茶款與成本</h2>
+    <div class="mute">配件總計固定是成品參考價的 90%。</div>
+    ${TEAS.map(t=>`<div class="row"><span><b>${t.name}</b> <span class="mute">${t.region}</span></span><span>配件 🪙${fmt(allCost(t))}｜參考價 ${fmt(t.price)}</span></div>`).join('')}</div>
+
+  <div class="card"><h2>🧰 十道工序</h2>
+    <div class="mute">以「${ex.name}」為例的配件價格（其他茶款照比例）</div>
+    ${STAGES.map((s,i)=>`<div class="row"><span>${i+1}. ${s.ic} ${s.title}<br><span class="mute">${s.item}・${{grow:'照顧小遊戲',pick:'採茶小遊戲',gauge:'火候小遊戲',pack:'直接完成'}[s.type]}</span></span><b>🪙${fmt(cost(ex,s))}<span class="mute">（${Math.round(s.pct*100)}%）</span></b></div>`).join('')}</div>
+
+  <div class="card"><h2>🎮 小遊戲與品質</h2>
+    <p>每包茶從品質 <b>100%</b> 開始，最低不會低於 <b>${pct(RULE.qMin)}</b>。</p>
+    <div class="row"><span><b>照顧</b>（租地、種苗、施肥、灌溉、防蟲）<br><span class="mute">畫面會冒出雜草、土石、太陽、害蟲，點掉它</span></span><span>漏一個 −${pct(RULE.growMiss)}</span></div>
+    <div class="row"><span><b>採茶</b><br><span class="mute">點冒出來的嫩葉</span></span><span>依漏採比例，最多 −${pct(RULE.pickMax)}</span></div>
+    <div class="row"><span><b>火候</b>（萎凋、殺菁、乾燥）<br><span class="mute">指針在綠區時按「停」，關卡越後面指針越快</span></span><span>綠區不扣，偏越多扣越多，最多 −${pct(RULE.gaugeMax)}</span></div>
+    <div class="row"><span><b>⚡ 加速</b><br><span class="mute">照顧和採茶關卡可付費直接完成</span></span><span>🪙${SPEEDUP}，該關不扣品質</span></div></div>
+
+  <div class="card"><h2>🏅 品質等級</h2>
+    <div class="row"><span>特等</span><span>品質 90% 以上</span></div>
+    <div class="row"><span>頭等</span><span>75%～89%</span></div>
+    <div class="row"><span>貳等</span><span>60%～74%</span></div>
+    <div class="row"><span>參等</span><span>60% 以下</span></div></div>
+
+  <div class="card"><h2>💱 轉賣規則</h2>
+    <p>收購價 = 參考價 ×（0.7 + 0.45 × 品質），再扣平台手續費 ${Math.round(FEE*100)}%。品質約 <b>${Math.round(breakeven*100)}%</b> 以上就能回本。</p>
+    <div class="mute">以「${ex.name}」為例（成本 🪙${fmt(allCost(ex))}）</div>
+    ${q.map(v=>{const n=net(ex,v),d=n-allCost(ex);return `<div class="row"><span>品質 ${Math.round(v*100)}%（${grade(v)}）</span><span>實拿 🪙${fmt(n)}　<b style="color:${d>=0?'var(--leaf)':'var(--warn)'}">${d>=0?'+':''}${fmt(d)}</b></span></div>`}).join('')}</div>
+
+  <div class="card"><h2>🚚 出貨</h2><p>在倉庫按「申請出貨」，填收件人、手機、地址，就會把這包茶寄出。出貨後就不能再轉賣。</p></div>
+
+  <div class="card"><h2>💰 儲值與提領</h2>
+    <div class="row"><span>儲值方案</span><span>${TOPUP.map(v=>'NT$'+fmt(v)).join('／')}</span></div>
+    <div class="row"><span>提領門檻</span><span>🪙${MIN_WITHDRAW} 起</span></div>
+    <div class="row"><span>匯率</span><span>1 茶幣 = NT$1</span></div></div>
+
+  <div class="card"><h2>⚠️ 注意事項</h2>
+    <p class="mute">・目前是示範版：儲值、出貨、提領都是模擬的，不會實際扣款、寄送或匯款。<br>
+    ・進度存在這支手機的瀏覽器裡，清除瀏覽資料或換手機進度會不見。<br>
+    ・同一時間只能種一塊茶園，收成後才能種下一款。<br>
+    ・茶款資料參考茶香四溢官網，價格以官網為準。</p>
+    <button class="btn ghost" style="width:100%" onclick="intro(0)">重看新手導覽</button></div>
+  </section>`;
+}
+const INTRO=[
+  ['🏞️','歡迎來到高山茶園','從租地、種苗一路做到焙火包裝，親手種出一包台灣高山茶。'],
+  ['🪙','每一關都要買配件','先儲值茶幣，每道工序買好配件才能進行。'],
+  ['🐛','照顧得好，品質就好','點掉雜草和害蟲、採嫩葉、抓準火候，品質越高等級越好。'],
+  ['🍵','收成後，出貨或轉賣','茶葉可以寄到家，也可以依品質轉賣換茶幣、提領現金。'],
+];
+function intro(i){
+  const [ic,ti,tx]=INTRO[i],last=i===INTRO.length-1;
+  sheet(`<div style="text-align:center;padding:8px 4px"><div style="font-size:64px">${ic}</div><h2>${ti}</h2><p>${tx}</p>
+    <div style="display:flex;justify-content:center;gap:6px;margin:12px 0">${INTRO.map((_,k)=>`<i style="width:8px;height:8px;border-radius:4px;background:${k===i?'var(--leaf)':'var(--line)'}"></i>`).join('')}</div>
+    <button class="btn" style="width:100%" onclick="${last?"S.seenIntro=1;save();closeSheet()":`intro(${i+1})`}">${last?'開始種茶':'下一步'}</button>
+    ${last?'':`<p><a href="#" onclick="S.seenIntro=1;save();closeSheet();return false" class="mute">略過</a></p>`}</div>`);
+}
+
 render();
+if(!S.seenIntro)intro(0);
 </script>
 </body>
 </html>
