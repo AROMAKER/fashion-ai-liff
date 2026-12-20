@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>我的高山茶園</title>
+<style>
+:root{
+  --bg:#f4efe4; --card:#fffdf8; --ink:#2b2a24; --mute:#7a7465;
+  --leaf:#3f7a3a; --leaf2:#6aa84f; --tea:#b5832f; --line:#e4dccb; --warn:#c0492f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.5}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:84px}
+header{position:sticky;top:0;z-index:5;background:var(--leaf);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:17px;margin:0;letter-spacing:1px}
+.wallet{display:flex;align-items:center;gap:8px}
+.coin{background:rgba(255,255,255,.18);border-radius:20px;padding:4px 12px;font-weight:700}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--leaf);color:#fff}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn.ghost{background:transparent;border:1.5px solid var(--leaf);color:var(--leaf)}
+.btn.gold{background:var(--tea)}
+.btn.light{background:#fff;color:var(--leaf)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.demo{background:#fff3d6;color:#7a5a12;font-size:12px;text-align:center;padding:6px 12px}
+section{padding:14px 14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+.mute{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tea{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;cursor:pointer;position:relative}
+.tea:active{transform:scale(.98)}
+.tea .nm{font-size:17px;font-weight:800;color:var(--leaf)}
+.tea .rg{font-size:12px;color:var(--mute)}
+.tea .pr{margin-top:6px;font-weight:700;color:var(--tea)}
+.tag{display:inline-block;font-size:11px;background:#eef5e9;color:var(--leaf);border-radius:6px;padding:1px 6px;margin-top:4px}
+.steps{display:flex;gap:4px;margin:8px 0 12px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--leaf2)} .steps i.now{background:var(--tea)}
+.field{position:relative;height:230px;border-radius:12px;overflow:hidden;background:linear-gradient(#cfe6f5 0 38%,#9cc58a 38% 100%);user-select:none}
+.field svg{position:absolute;inset:0;width:100%;height:100%}
+.ev{position:absolute;font-size:30px;cursor:pointer;animation:pop .25s ease-out;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.timer{position:absolute;left:10px;right:10px;bottom:10px;height:8px;background:rgba(255,255,255,.6);border-radius:4px;overflow:hidden}
+.timer b{display:block;height:100%;background:var(--tea);width:0}
+.hint{position:absolute;left:0;right:0;top:8px;text-align:center;font-weight:700;color:#24421f;text-shadow:0 1px 0 #fff}
+.shopitem{display:flex;align-items:center;gap:12px}
+.shopitem .ic{font-size:38px;width:54px;height:54px;display:grid;place-items:center;background:#f3efe2;border-radius:12px}
+.shopitem .tx{flex:1}
+.shopitem .tx b{display:block}
+.q{display:flex;align-items:center;gap:8px;font-size:13px}
+.q .bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.q .bar b{display:block;height:100%;background:linear-gradient(90deg,var(--warn),var(--tea),var(--leaf2))}
+.gauge{position:relative;height:34px;border-radius:8px;background:linear-gradient(90deg,#e9d9b8 0 40%,#9fcf7a 40% 60%,#e9d9b8 60% 100%);margin:12px 0}
+.gauge .ndl{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--warn);border-radius:2px;left:0}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#fff;border-top:1px solid var(--line);z-index:5}
+nav .in{max-width:480px;width:100%;display:flex}
+nav button{flex:1;border:0;background:none;padding:8px 0 10px;font:inherit;font-size:12px;color:var(--mute);cursor:pointer}
+nav button span{display:block;font-size:22px}
+nav button.on{color:var(--leaf);font-weight:700}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.mask.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 16px 24px;max-height:88vh;overflow:auto}
+.pk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pk button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:14px 8px;font:inherit;cursor:pointer}
+.pk button b{display:block;font-size:20px;color:var(--tea)}
+.pk button.sel{border-color:var(--tea);background:#fff8ea}
+input{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;margin:4px 0 10px;background:#fff}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:rgba(30,40,25,.92);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%}
+.toast.on{opacity:1}
+.pack{display:flex;gap:12px;align-items:center}
+.pack .bag{width:56px;height:70px;border-radius:8px 8px 12px 12px;background:linear-gradient(160deg,var(--leaf),#244a21);color:#f6e7c0;display:grid;place-items:center;font-weight:800;font-size:13px;writing-mode:vertical-rl;letter-spacing:2px;flex:none}
+.grade{font-weight:800;color:var(--tea)}
+.big{font-size:26px;font-weight:800;color:var(--tea)}
+a{color:var(--leaf)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🍃 我的高山茶園</h1>
+    <div class="wallet"><span class="coin">🪙 <span id="bal">0</span></span><button class="btn sm light" onclick="openTopup()">儲值</button></div>
+  </header>
+  <div class="demo">示範版：儲值、出貨與提領都是模擬的，不會實際扣款或匯款</div>
+  <main id="view"></main>
+</div>
+<nav><div class="in">
+  <button data-tab="farm" onclick="go('farm')"><span>🌱</span>茶園</button>
+  <button data-tab="store" onclick="go('store')"><span>📦</span>倉庫</button>
+  <button data-tab="wallet" onclick="go('wallet')"><span>💰</span>錢包</button>
+</div></nav>
+
+<div class="mask" id="mask" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 茶款資料（參考茶香四溢 41tea.com 的商品名稱與茶區；價格為一包參考價，正式上線前請依官網更新）===== */
+const TEAS = [
+  {id:'fanzai', name:'番仔田', region:'杉林溪', alt:'約 1,600m', note:'山頭氣、果膠感', price:800,  url:'https://www.41tea.com/'},
+  {id:'blue',   name:'藍鳳凰', region:'福壽梨山', alt:'約 2,000m 以上', note:'梨山冷韻、清甜', price:900, url:'https://www.41tea.com/product/fushou/'},
+  {id:'gold',   name:'黃金戰士', region:'大禹嶺', alt:'2,200m 以上', note:'高冷茶、喉韻厚', price:1000, url:'https://41tea.1shop.tw/products/golddayulinh'},
+  {id:'red',    name:'紅霸天', region:'大禹嶺', alt:'2,200m 以上', note:'得獎茶、生茶清香', price:1200, url:'https://www.41tea.com/product/reddayuling/'},
+  {id:'huagang',name:'華岡', region:'南投仁愛 華崗', alt:'2,100–2,500m', note:'花香、果香', price:2500, url:'https://www.41tea.com/'},
+  {id:'xianhou',name:'鮮后', region:'福壽梨山', alt:'約 2,000m 以上', note:'鮮爽、回甘悠長', price:2800, url:'https://41tea.1shop.tw/products/fushou1'},
+];
+
+/* ===== 十道工序：每一關都要先買配件（佔該茶參考價的比例，合計 90%）===== */
+const STAGES = [
+  {key:'land',  title:'租茶園',   item:'高山茶園租約（一季）', ic:'🏞️', pct:.15, type:'grow', hint:'整理茶園中…點掉雜草！', ev:'🌿'},
+  {key:'seed',  title:'種茶苗',   item:'青心烏龍茶苗',        ic:'🌱', pct:.10, type:'grow', hint:'茶苗扎根中…小心土石！', ev:'🪨'},
+  {key:'fert',  title:'施肥',     item:'有機肥料',            ic:'🪴', pct:.08, type:'grow', hint:'茶樹吸收養分…點掉雜草！', ev:'🌿'},
+  {key:'water', title:'灌溉',     item:'滴灌設備',            ic:'💧', pct:.08, type:'grow', hint:'乾旱來了！點太陽澆水！', ev:'☀️'},
+  {key:'bug',   title:'防蟲',     item:'防蟲網＋苦楝油',       ic:'🛡️', pct:.08, type:'grow', hint:'小綠葉蟬出沒！快點掉！', ev:'🐛'},
+  {key:'pick',  title:'手採茶菁', item:'採茶工（一心二葉）',    ic:'✂️', pct:.14, type:'pick', hint:'點嫩葉採收，一心二葉最好！', ev:'🍃'},
+  {key:'wither',title:'萎凋浪菁', item:'萎凋布＋浪菁籃',       ic:'🌬️', pct:.07, type:'gauge',hint:'等香氣出來，在綠區按「停」'},
+  {key:'fire',  title:'殺菁揉捻', item:'炒菁機＋揉捻機租用',    ic:'🔥', pct:.10, type:'gauge',hint:'控制火候，在綠區按「停」'},
+  {key:'dry',   title:'乾燥',     item:'乾燥機電費',          ic:'♨️', pct:.06, type:'gauge',hint:'乾燥到剛好，在綠區按「停」'},
+  {key:'pack',  title:'真空包裝', item:'真空鋁箔包裝袋',       ic:'📦', pct:.04, type:'pack', hint:''},
+];
+const TOPUP = [300, 1000, 3000, 5000];
+const SPEEDUP = 30, FEE = .05, MIN_WITHDRAW = 500;
+
+/* ===== 存檔 ===== */
+const KEY='teaFarmV1';
+let S = JSON.parse(localStorage.getItem(KEY)||'null') || {bal:0, plot:null, packs:[], log:[], seq:1};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+const tea=id=>TEAS.find(t=>t.id===id);
+const cost=(t,s)=>Math.round(t.price*s.pct);
+function log(txt,amt){S.log.unshift({t:Date.now(),txt,amt});S.log=S.log.slice(0,60)}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
+function grade(q){return q>=.9?'特等':q>=.75?'頭等':q>=.6?'貳等':'參等'}
+function resale(p){return Math.round(tea(p.tea).price*(.7+.45*p.q))}   // 品質 100% ≈ 1.15 倍，品質 50% ≈ 0.93 倍
+let tab='farm', run=null;
+
+function go(t){tab=t;stopRun();render()}
+function render(){
+  $('bal').textContent=fmt(S.bal);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('view').innerHTML = tab==='farm'?farmView():tab==='store'?storeView():walletView();
+  if(tab==='farm'&&S.plot&&S.plot.bought) startRun();
+}
+
+/* ===== 茶園 ===== */
+function farmView(){
+  if(!S.plot) return `<section><div class="card"><h2>選一款茶開始種</h2>
+    <div class="mute">從租地、種苗到焙火包裝，共 ${STAGES.length} 道工序，每道都要買配件。照顧得越好，品質越高，轉賣價越好。</div></div>
+    <div class="grid">${TEAS.map(t=>`<div class="tea" onclick="pickTea('${t.id}')">
+      <div class="nm">${t.name}</div><div class="rg">${t.region}｜${t.alt}</div>
+      <span class="tag">${t.note}</span>
+      <div class="pr">配件總計 🪙${fmt(STAGES.reduce((a,s)=>a+cost(t,s),0))}</div>
+      <div class="mute">成品一包參考價 ${fmt(t.price)}</div></div>`).join('')}</div>
+    <p class="mute" style="text-align:center">茶款資料參考 <a href="https://www.41tea.com/" target="_blank">茶香四溢官網</a></p></section>`;
+  const p=S.plot,t=tea(p.tea),s=STAGES[p.step];
+  const steps=STAGES.map((_,i)=>`<i class="${i<p.step?'done':i===p.step?'now':''}"></i>`).join('');
+  const head=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0">${t.name}<span class="mute">｜${t.region}</span></h2>
+      <a class="mute" href="${t.url}" target="_blank">商品頁 ↗</a></div>
+    <div class="steps">${steps}</div>
+    <div class="q">品質 <div class="bar"><b style="width:${p.q*100}%"></b></div> ${Math.round(p.q*100)}%（${grade(p.q)}）</div></div>`;
+  if(!p.bought) return `<section>${head}<div class="card">
+    <div class="mute">第 ${p.step+1} 關／${STAGES.length}：${s.title}</div>
+    <div class="shopitem" style="margin-top:8px"><div class="ic">${s.ic}</div>
+      <div class="tx"><b>${s.item}</b><span class="mute">買了才能進行「${s.title}」</span></div>
+      <button class="btn gold" onclick="buy()">🪙${fmt(cost(t,s))}</button></div></div>
+    <div class="card"><div class="mute">目前花費 🪙${fmt(p.spent)}｜剩餘配件 🪙${fmt(STAGES.slice(p.step).reduce((a,x)=>a+cost(t,x),0))}</div></div></section>`;
+  let body='';
+  if(s.type==='grow'||s.type==='pick') body=`<div class="field" id="field">${bushSvg(p.step)}<div class="hint">${s.hint}</div><div class="timer"><b id="tbar"></b></div></div>
+     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" onclick="speed()">⚡ 加速完成（🪙${SPEEDUP}）</button></div>`;
+  if(s.type==='gauge') body=`<div class="mute">${s.hint}（越接近中間品質越好）</div>
+     <div class="gauge"><div class="ndl" id="ndl"></div></div>
+     <button class="btn" style="width:100%" onclick="stopGauge()">停！</button>`;
+  if(s.type==='pack') body=`<div style="text-align:center;padding:10px 0"><div style="font-size:56px">📦</div>
+     <p>茶葉已焙好，裝進真空鋁箔袋就完成了！</p><button class="btn gold" onclick="finish()">完成包裝，收進倉庫</button></div>`;
+  return `<section>${head}<div class="card"><h2>第 ${p.step+1} 關：${s.title}</h2>${body}</div></section>`;
+}
+function bushSvg(step){
+  const sz=[.2,.35,.55,.75,.9,1][Math.min(step,5)];
+  let b='';
+  for(let r=0;r<3;r++)for(let c=0;c<5;c++){
+    const x=40+c*80+(r%2)*40, y=120+r*38, w=34*sz+6, h=22*sz+4;
+    b+=`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${r%2?'#3f7a3a':'#4f8f45'}"/>`;
+    if(step>=1) b+=`<ellipse cx="${x-6}" cy="${y-h*.4}" rx="${w*.5}" ry="${h*.45}" fill="#6aa84f"/>`;
+  }
+  return `<svg viewBox="0 0 440 230" preserveAspectRatio="none"><path d="M0 95 Q110 55 220 85 T440 70 V230 H0Z" fill="#86b873"/>${b}</svg>`;
+}
+function pickTea(id){
+  const t=tea(id);
+  sheet(`<h2>種「${t.name}」？</h2><p class="mute">${t.region}｜${t.alt}｜${t.note}</p>
+   ${STAGES.map((s,i)=>`<div class="row"><span>${i+1}. ${s.ic} ${s.title}・${s.item}</span><b>🪙${fmt(cost(t,s))}</b></div>`).join('')}
+   <div class="row"><b>配件總計</b><b class="big">🪙${fmt(STAGES.reduce((a,s)=>a+cost(t,s),0))}</b></div>
+   <p class="mute">完成可得「${t.name}」一包，可申請出貨，或依品質轉賣（參考價 ${fmt(t.price)} × 0.7～1.15，扣手續費 5%）。</p>
+   <button class="btn" style="width:100%" onclick="startPlot('${id}')">開始種茶</button>`);
+}
+function startPlot(id){S.plot={tea:id,step:0,bought:false,q:1,spent:0};save();closeSheet();render()}
+function buy(){
+  const p=S.plot,t=tea(p.tea),s=STAGES[p.step],c=cost(t,s);
+  if(S.bal<c){toast(`茶幣不足，還差 ${fmt(c-S.bal)}`);openTopup(c-S.bal);return}
+  S.bal-=c;p.spent+=c;p.bought=true;log(`購買 ${s.item}（${t.name}）`,-c);save();toast(`已購買 ${s.item}`);render();
+}
+function nextStage(){
+  const p=S.plot;stopRun();p.step++;p.bought=false;save();
+  toast(`完成「${STAGES[p.step-1].title}」！`);render();
+}
+
+/* ===== 小遊戲：照顧茶園／採茶／火候 ===== */
+function stopRun(){if(run){clearInterval(run.iv);cancelAnimationFrame(run.raf);run=null}}
+function startRun(){
+  stopRun();const p=S.plot,s=STAGES[p.step];
+  if(s.type==='grow'||s.type==='pick'){
+    const dur=s.type==='pick'?7000:6000, t0=Date.now(), f=$('field');
+    let spawned=0,hit=0;
+    run={iv:setInterval(()=>{
+      const k=(Date.now()-t0)/dur; $('tbar').style.width=Math.min(k,1)*100+'%';
+      if(Math.random()<(s.type==='pick'?.5:.28)&&k<.92){
+        spawned++;const e=document.createElement('div');e.className='ev';e.textContent=s.ev;
+        e.style.left=(8+Math.random()*80)+'%';e.style.top=(40+Math.random()*42)+'%';
+        e.onclick=()=>{hit++;e.remove()};f.appendChild(e);
+        setTimeout(()=>e.isConnected&&e.remove(),s.type==='pick'?1100:1500);
+      }
+      if(k>=1){
+        const miss=spawned-hit;
+        if(s.type==='pick'){const r=spawned?hit/spawned:1;p.q=Math.max(.3,p.q-(1-r)*.15);toast(`採收 ${hit}/${spawned} 片嫩葉`)}
+        else p.q=Math.max(.3,p.q-miss*.025);
+        nextStage();
+      }
+    },250)};
+  }
+  if(s.type==='gauge'){
+    let x=0,d=1;const spd=.9+p.step*.12;
+    const tick=()=>{x+=d*spd;if(x>=100||x<=0)d=-d;const n=$('ndl');if(n)n.style.left=`calc(${x}% - 2px)`;run.x=x;run.raf=requestAnimationFrame(tick)};
+    run={x:0,raf:0,iv:0};run.raf=requestAnimationFrame(tick);
+  }
+}
+function stopGauge(){
+  if(!run)return;const off=Math.abs(run.x-50);const p=S.plot;
+  const loss=off<=10?0:Math.min(.12,(off-10)/40*.12);p.q=Math.max(.3,p.q-loss);
+  toast(off<=10?'完美火候！':off<=25?'還不錯':'火候偏差，品質下降');nextStage();
+}
+function speed(){
+  if(S.bal<SPEEDUP){toast('茶幣不足');openTopup(SPEEDUP-S.bal);return}
+  S.bal-=SPEEDUP;log(`加速「${STAGES[S.plot.step].title}」`,-SPEEDUP);nextStage();
+}
+function finish(){
+  const p=S.plot,t=tea(p.tea);
+  const pack={id:S.seq++,tea:p.tea,q:p.q,spent:p.spent,t:Date.now()};
+  S.packs.unshift(pack);S.plot=null;log(`收成 ${t.name} 一包（${grade(p.q)}）`,0);save();
+  sheet(`<div style="text-align:center"><div style="font-size:60px">🍵</div><h2>恭喜！你種出了「${t.name}」一包</h2>
+    <p>品質 ${Math.round(pack.q*100)}%・<span class="grade">${grade(pack.q)}</span></p>
+    <p class="mute">總花費 🪙${fmt(pack.spent)}｜目前轉賣價 🪙${fmt(resale(pack)*(1-FEE))}（已扣手續費）</p>
+    <button class="btn" style="width:100%" onclick="closeSheet();go('store')">去倉庫看看</button></div>`);
+}
+
+/* ===== 倉庫 ===== */
+function storeView(){
+  if(!S.packs.length) return `<section><div class="card" style="text-align:center"><div style="font-size:48px">📦</div><p>倉庫還是空的</p><button class="btn" onclick="go('farm')">去種茶</button></div></section>`;
+  return `<section>${S.packs.map(p=>{const t=tea(p.tea),r=resale(p),net=Math.round(r*(1-FEE));
+    return `<div class="card"><div class="pack"><div class="bag">${t.name}</div><div style="flex:1">
+      <b>${t.name}</b> <span class="mute">${t.region}・#${String(p.id).padStart(4,'0')}</span><br>
+      品質 ${Math.round(p.q*100)}%・<span class="grade">${grade(p.q)}</span><br>
+      <span class="mute">成本 🪙${fmt(p.spent)}｜轉賣實拿 🪙${fmt(net)}（${net>=p.spent?'賺':'虧'} ${fmt(Math.abs(net-p.spent))}）</span></div></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn ghost" style="flex:1" onclick="shipForm(${p.id})">🚚 申請出貨</button>
+        <button class="btn gold" style="flex:1" onclick="sell(${p.id})">💱 轉賣 🪙${fmt(net)}</button></div></div>`}).join('')}</section>`;
+}
+function sell(id){
+  const p=S.packs.find(x=>x.id===id),t=tea(p.tea),r=resale(p),fee=Math.round(r*FEE);
+  sheet(`<h2>轉賣「${t.name}」</h2>
+   <div class="row"><span>市場收購價（${grade(p.q)}）</span><b>🪙${fmt(r)}</b></div>
+   <div class="row"><span>平台手續費 5%</span><b>−🪙${fmt(fee)}</b></div>
+   <div class="row"><span>實拿</span><b class="big">🪙${fmt(r-fee)}</b></div>
+   <button class="btn gold" style="width:100%;margin-top:10px" onclick="doSell(${id})">確認轉賣</button>`);
+}
+function doSell(id){
+  const i=S.packs.findIndex(x=>x.id===id),p=S.packs[i],net=Math.round(resale(p)*(1-FEE));
+  S.packs.splice(i,1);S.bal+=net;log(`轉賣 ${tea(p.tea).name}（${grade(p.q)}）`,net);save();closeSheet();toast(`入帳 🪙${fmt(net)}`);render();
+}
+function shipForm(id){
+  const t=tea(S.packs.find(x=>x.id===id).tea);
+  sheet(`<h2>申請出貨：${t.name} 一包</h2><p class="mute">示範版不會送出資料，也不會儲存你填的內容。</p>
+   <label>收件人</label><input id="sn"><label>手機</label><input id="sp" inputmode="tel"><label>地址</label><input id="sa">
+   <button class="btn" style="width:100%" onclick="doShip(${id})">確認出貨</button>`);
+}
+function doShip(id){
+  if(!$('sn').value||!$('sp').value||!$('sa').value){toast('請填完整收件資料');return}
+  const i=S.packs.findIndex(x=>x.id===id),p=S.packs.splice(i,1)[0];
+  log(`申請出貨 ${tea(p.tea).name} 一包`,0);save();closeSheet();toast('已送出出貨申請（示範）');render();
+}
+
+/* ===== 錢包 ===== */
+function walletView(){
+  return `<section><div class="card" style="text-align:center"><div class="mute">茶幣餘額（1 茶幣 = NT$1）</div>
+    <div class="big" style="font-size:36px">🪙 ${fmt(S.bal)}</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn gold" style="flex:1" onclick="openTopup()">儲值</button>
+    <button class="btn ghost" style="flex:1" onclick="withdraw()">提領現金</button></div></div>
+    <div class="card"><h2>交易紀錄</h2>${S.log.length?S.log.map(l=>`<div class="row"><span>${l.txt}<br><span class="mute">${new Date(l.t).toLocaleString('zh-TW')}</span></span>
+    <b style="color:${l.amt>0?'var(--leaf)':l.amt<0?'var(--warn)':'var(--mute)'}">${l.amt?(l.amt>0?'+':'')+fmt(l.amt):'—'}</b></div>`).join(''):'<p class="mute">還沒有紀錄</p>'}</div>
+    <p class="mute" style="text-align:center"><a href="#" onclick="resetAll();return false">重設遊戲</a></p></section>`;
+}
+let topSel=0;
+function openTopup(need){
+  topSel=TOPUP.find(v=>v>=(need||0))||TOPUP[TOPUP.length-1];
+  const draw=()=>sheet(`<h2>儲值茶幣</h2>${need?`<p class="mute">還差 🪙${fmt(need)}</p>`:''}
+    <div class="pk">${TOPUP.map(v=>`<button class="${v===topSel?'sel':''}" onclick="topSel=${v};window._draw()"><b>🪙${fmt(v)}</b>NT$${fmt(v)}</button>`).join('')}</div>
+    <button class="btn gold" style="width:100%" onclick="doTopup()">確認儲值 NT$${fmt(topSel)}（模擬）</button>`);
+  window._draw=draw;draw();
+}
+function doTopup(){S.bal+=topSel;log(`儲值 NT$${fmt(topSel)}`,topSel);save();closeSheet();toast(`儲值成功 +🪙${fmt(topSel)}`);render()}
+function withdraw(){
+  if(S.bal<MIN_WITHDRAW){toast(`滿 🪙${MIN_WITHDRAW} 才能提領`);return}
+  sheet(`<h2>提領現金</h2><p class="mute">可提領 🪙${fmt(S.bal)}，最低 ${MIN_WITHDRAW}。示範版不會真的匯款。</p>
+   <label>提領金額</label><input id="wa" type="number" inputmode="numeric" value="${S.bal}">
+   <label>銀行帳號（示範，不會儲存）</label><input id="wb" inputmode="numeric">
+   <button class="btn" style="width:100%" onclick="doWithdraw()">確認提領</button>`);
+}
+function doWithdraw(){
+  const a=Math.floor(+$('wa').value);
+  if(!(a>=MIN_WITHDRAW&&a<=S.bal)){toast('金額不正確');return}
+  if(!$('wb').value){toast('請填銀行帳號');return}
+  S.bal-=a;log(`提領現金 NT$${fmt(a)}`,-a);save();closeSheet();toast('提領申請已送出（示範）');render();
+}
+function resetAll(){if(confirm('確定清除所有進度？')){localStorage.removeItem(KEY);S={bal:0,plot:null,packs:[],log:[],seq:1};go('farm')}}
+
+function sheet(h){$('sheet').innerHTML=h;$('mask').classList.add('on')}
+function closeSheet(){$('mask').classList.remove('on')}
+render();
+</script>
+</body>
+</html>
