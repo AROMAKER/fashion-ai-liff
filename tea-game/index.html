@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>我的高山茶園</title>
+<meta name="claude:search" content="手機上玩的台灣高山茶養成遊戲。選茶款和規格，十步買配件、點擊小遊戲顧茶園，從修剪、採茶到萎凋、炒菁、團揉、焙火，收成一包茶後可寄出或轉賣。插畫風茶園場景，有星等、紅利、提醒和等級。">
 <style>
 :root{--bg:#f3eee2;--card:#fffdf8;--ink:#2b2a24;--mute:#7a7465;--leaf:#3f7a3a;--leaf2:#6aa84f;--tea:#b5832f;--line:#e6dfcf;--warn:#c0492f;--star:#f2b631}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -180,8 +181,8 @@ const LOSS={miss:3,bad:4,bell:7,gauge:12,mash:15};
 /* ===== 存檔 ===== */
 const KEY='teaFarmV3';
 const fresh=()=>({bal:0,bonus:0,plot:null,packs:[],log:[],seq:1,notes:[],noted:{},xp:0,check:'',streak:0,mute:false});
-let S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'null')||{});
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+let S=fresh();try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'null')||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('zh-TW');
 const tea=id=>TEAS.find(t=>t.id===id);
@@ -590,7 +591,8 @@ function withdraw(){if(S.bal<MIN_WITHDRAW){toast(`滿 🪙${MIN_WITHDRAW} 才能
    <label>銀行帳號（示範，不會儲存）</label><input id="wb" inputmode="numeric"><button class="btn wide" onclick="doWithdraw()">確認提領</button>`)}
 function doWithdraw(){const a=Math.floor(+$('wa').value);if(!(a>=MIN_WITHDRAW&&a<=S.bal)){toast('金額不正確');return}if(!$('wb').value){toast('請填銀行帳號');return}
   S.bal-=a;log(`提領 NT$${fmt(a)}（手續費 ${WITHDRAW_FEE}，實匯 ${fmt(a-WITHDRAW_FEE)}）`,-a);save();closeSheet();toast('提領申請已送出（示範）');render()}
-function resetAll(){if(confirm('確定清除所有進度？')){localStorage.removeItem(KEY);S=fresh();go('farm');intro(0)}}
+function resetAll(){sheet(`<h2>確定清除所有進度？</h2><p class="mute">茶幣、紅利、茶園、倉庫、等級都會歸零。</p><div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="closeSheet()">取消</button><button class="btn gold" style="flex:1" onclick="doReset()">清除</button></div>`)}
+function doReset(){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();closeSheet();go('farm');intro(0)}
 
 /* ===== 提醒中心 ===== */
 function note(key,ic,txt,to){if(S.noted[key])return;S.noted[key]=1;S.notes.unshift({id:Date.now()+Math.random(),ic,txt,to,t:Date.now(),read:0});S.notes=S.notes.slice(0,30);save();badge();push(ic+' '+txt)}
