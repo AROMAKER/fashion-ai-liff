@@ -79,12 +79,34 @@ input{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;
 .hero{display:flex;justify-content:space-around;text-align:center;margin-top:8px}
 .hero div{font-size:12px;color:var(--mute)} .hero b{display:block;font-size:26px}
 a{color:var(--leaf)}
+header{background:linear-gradient(135deg,#2c6630,#4f8f45 60%,#7aa84a);box-shadow:0 2px 12px rgba(30,60,20,.25)}
+.coin{cursor:pointer;font-size:14px;padding:4px 9px}
+.bell{position:relative;border:0;background:rgba(255,255,255,.18);border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.bell i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e24b3b;color:#fff;font-size:11px;font-style:normal;font-weight:800;display:none;place-items:center;padding:0 4px;animation:bump .6s}
+@keyframes bump{50%{transform:scale(1.3)}}
+.card{box-shadow:0 3px 14px rgba(70,55,20,.07)}
+.btn.gold{background:linear-gradient(135deg,#c99539,#a8741f);box-shadow:0 3px 0 #7d5413}
+.btn:not(.ghost):not(.light):not(.gold){background:linear-gradient(135deg,#4c8d43,#356c32);box-shadow:0 3px 0 #24501f}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.pulse{animation:pulse .5s infinite alternate}@keyframes pulse{to{transform:scale(1.04);filter:brightness(1.2)}}
+.grow{animation:grow 1.6s ease-in-out infinite alternate}@keyframes grow{from{transform:scale(.9)}to{transform:scale(1.08)}}
+.cd{font-size:30px;font-variant-numeric:tabular-nums;color:var(--leaf)}
+.lvcard{background:linear-gradient(135deg,#2f6b33,#5d9a4a);color:#fff;border:0}
+.xpbar{height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden;margin:10px 0 4px}.xpbar b{display:block;height:100%;background:linear-gradient(90deg,#f7d774,#f2b631)}
+.walletcard{background:linear-gradient(160deg,#fffaf0,#f6ecd6)}
+.badge-days{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px}
+.note.unread{background:#fff8e6;border-radius:10px;padding:8px}
+.note{cursor:pointer}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.tea{box-shadow:0 3px 12px rgba(70,55,20,.08);transition:transform .15s}
+.field{box-shadow:0 6px 20px rgba(30,50,30,.18)}
 </style>
 </head>
 <body>
 <div class="app">
-  <header><h1>🍃 我的高山茶園</h1>
-    <div class="wallet"><span class="coin">🪙 <span id="bal">0</span></span><button class="btn sm light" onclick="openTopup()">儲值</button></div></header>
+  <header><h1>🍃 高山茶園</h1>
+    <div class="wallet"><span class="coin" onclick="go('wallet')">🪙<span id="bal">0</span></span><span class="coin" onclick="go('wallet')">🎁<span id="bon">0</span></span>
+    <button class="bell" onclick="openNotes()">🔔<i id="badge"></i></button><button class="btn sm light" onclick="openTopup()">儲值</button></div></header>
   <div class="demo">示範版：儲值、出貨、提領都是模擬的，不會實際扣款或匯款</div>
   <main id="view"></main>
 </div>
@@ -136,13 +158,29 @@ const STEPS = [
   {title:'焙火包裝', item:'焙籠木炭＋真空鋁箔袋',ic:'📦', pct:.10, phase:2, clock:[6,8],   game:'gauge',say:'焙火到綠區按「停火」，就能包裝'},
 ];
 const PHASES=['🌱 育成期','🧺 採收日','🔥 製茶夜'];
-const STARS=[{s:5,min:90,name:'特等',rate:1.05},{s:4,min:75,name:'頭等',rate:.95},{s:3,min:60,name:'貳等',rate:.85},{s:2,min:45,name:'參等',rate:.75},{s:1,min:0,name:'普通',rate:.65}];
-const TOPUP=[500,1000,3000,5000], AUTO=30, MIN_WITHDRAW=500;
+/* ===== 平台不虧本演算法（規則全部公開給玩家）=====
+   1. 配件加總 = 官網售價 P；玩家用「現金茶幣」或「紅利」付款
+   2. 紅利每一步最多折抵配件的 BONUS_CAP（20%）→ 每包至少收 80% 現金
+   3. 轉賣：退現金 = 該包付的現金 × cash（最高 90%）→ 退的現金永遠少於收的現金
+            給紅利 = P × bonus ＋ 該包付的紅利 × cash（紅利只能折抵配件，不能提領）
+   4. 提領只限現金茶幣，每筆手續費 WITHDRAW_FEE
+   houseAudit() 會把每款茶、每個規格、每個星等、紅利用到上限的情況全部驗算一次 */
+const STARS=[
+  {s:5,min:90,name:'特等',cash:.90,bonus:.20},
+  {s:4,min:75,name:'頭等',cash:.85,bonus:.10},
+  {s:3,min:60,name:'貳等',cash:.80,bonus:.05},
+  {s:2,min:45,name:'參等',cash:.70,bonus:0},
+  {s:1,min:0, name:'普通',cash:.60,bonus:0}];
+const BONUS_CAP=.2, TOPUP=[500,1000,3000,5000], AUTO=30, SKIP=20, MIN_WITHDRAW=500, WITHDRAW_FEE=15, CHECKIN=5;
+const WAIT=[20,20,20,20,20];    // 育成期每步做完要等茶芽長的秒數（正式版可改成小時，搭配提醒）
+const PACK_REMIND=60;            // 茶放在倉庫超過幾秒提醒（正式版可改成天）
+const LEVELS=[[0,'見習茶農'],[100,'茶園新手'],[250,'採茶達人'],[500,'製茶師傅'],[900,'焙火職人'],[1500,'茶山之王']];
 const LOSS={miss:3,bad:4,bell:7,gauge:12,mash:15};
 
 /* ===== 存檔 ===== */
-const KEY='teaFarmV2';
-let S=JSON.parse(localStorage.getItem(KEY)||'null')||{bal:0,plot:null,packs:[],log:[],seq:1};
+const KEY='teaFarmV3';
+const fresh=()=>({bal:0,bonus:0,plot:null,packs:[],log:[],seq:1,notes:[],noted:{},xp:0,check:'',streak:0,mute:false});
+let S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'null')||{});
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('zh-TW');
@@ -152,11 +190,10 @@ const minPrice=t=>Math.min(...t.specs.map(s=>s.p));
 function costs(price){const c=STEPS.map(s=>Math.round(price*s.pct));c[c.length-1]+=price-c.reduce((a,b)=>a+b,0);return c}
 const star=sc=>STARS.find(x=>sc>=x.min);
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-const resale=p=>Math.round(spec(tea(p.tea),p.spec).p*star(p.score).rate);
 const hh=h=>String(Math.floor(h)%24).padStart(2,'0')+':'+(h%1>=.5?'30':'00');
 function span(t,i){const s=STEPS[i].span.slice();if(!s[1])s[1]=t.days;return s}
 function when(t,i){const s=STEPS[i];return s.span?`第 ${span(t,i)[0]}–${span(t,i)[1]} 天`:s.clock[0]===s.clock[1]?hh(s.clock[0]):`${hh(s.clock[0])}–${hh(s.clock[1])}`}
-function log(txt,amt){S.log.unshift({t:Date.now(),txt,amt});S.log=S.log.slice(0,60)}
+function log(txt,amt,k){S.log.unshift({t:Date.now(),txt,amt,k});S.log=S.log.slice(0,80)}
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
 let tab='farm',run=null;
 
@@ -324,41 +361,76 @@ function scene(teaId,st,o={}){
 /* ===== 畫面切換 ===== */
 function go(t){tab=t;stopRun();render()}
 function render(){
-  $('bal').textContent=fmt(S.bal);
+  $('bal').textContent=fmt(S.bal);$('bon').textContent=fmt(S.bonus);badge();
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   $('view').innerHTML=tab==='farm'?farmView():tab==='store'?storeView():tab==='rules'?rulesView():walletView();
   if(tab==='farm'&&S.plot&&S.plot.bought&&!run)startRun();   // 配件已買：直接開始（中途離開回來不用再付）
 }
 
+/* ===== 音效與特效 ===== */
+let AC=null;
+function beep(f,d=.08,type='sine',v=.08,delay=0){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={hit:()=>beep(880,.07,'triangle'),bad:()=>beep(180,.18,'sawtooth',.05),coin:()=>{beep(988,.08,'square',.04);beep(1319,.12,'square',.04,.08)},
+  ok:()=>[523,659,784].forEach((f,i)=>beep(f,.12,'triangle',.07,i*.09)),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>beep(f,.16,'triangle',.08,i*.11))};
+function confetti(n=120){const c=document.createElement('canvas');c.className='fx';document.body.appendChild(c);const x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#f2b631','#6aa84f','#e05d44','#4f8fd1','#f6e7c0','#b5832f'];const P=Array.from({length:n},()=>({x:c.width/2+(Math.random()-.5)*80,y:c.height*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*10-4,r:Math.random()*6+4,c:cols[Math.random()*6|0],a:Math.random()*6}));
+  let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.25;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});
+    if(++f<150)requestAnimationFrame(loop);else c.remove()})()}
+
+/* ===== 等級 ===== */
+function level(){let i=0;LEVELS.forEach((l,k)=>{if(S.xp>=l[0])i=k});const cur=LEVELS[i],nx=LEVELS[i+1];return {lv:i+1,name:cur[1],cur:cur[0],next:nx?nx[0]:null}}
+function levelCard(){const L=level(),k=L.next?(S.xp-L.cur)/(L.next-L.cur):1,today=new Date().toDateString();
+  return `<div class="card lvcard"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="mute" style="color:#e8f2dc">Lv.${L.lv}</div><b style="font-size:19px">${L.name}</b></div>
+    <button class="btn sm ${S.check===today?'ghost':'gold'}" ${S.check===today?'disabled':''} onclick="checkin()">${S.check===today?`✅ 已簽到・連續 ${S.streak} 天`:`📅 簽到 +🎁${CHECKIN}`}</button></div>
+    <div class="xpbar"><b style="width:${k*100}%"></b></div><div class="mute" style="color:#e8f2dc">${L.next?`經驗 ${S.xp}/${L.next}，再收成 ${Math.ceil((L.next-S.xp)/60)} 包左右升級`:'已達最高等級'}</div></div>`}
+function checkin(){const today=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();S.streak=S.check===y?S.streak+1:1;S.check=today;
+  const b=CHECKIN*(S.streak>=7?3:1);S.bonus+=b;log(`每日簽到（連續 ${S.streak} 天）`,b,'bonus');save();SFX.coin();confetti(40);toast(`簽到成功 +🎁${b} 紅利${S.streak>=7?'（連續 7 天三倍）':''}`);render()}
+
 /* ===== 茶園 ===== */
 function farmView(){
-  if(!S.plot) return `<section><div class="card"><h2>親手種一包台灣高山茶</h2>
-     <div class="hero"><div><b>🪙</b>買配件</div><div><b>👆</b>顧茶園</div><div><b>🍵</b>收成</div><div><b>💱</b>出貨或轉賣</div></div></div>
-     <div class="grid">${TEAS.map(t=>`<div class="tea" onclick="pickTea('${t.id}')"><div class="thumb">${scene(t.id,5)}</div>
-       <div class="nm">${t.name}</div><div class="rg">${t.region}${t.alt?'・'+t.alt:''}</div><div class="rg">🌱 育成 ${t.days} 天・${t.season}採收</div>
+  if(!S.plot) return `<section>${levelCard()}
+     <div class="card"><h2>親手種一包台灣高山茶</h2>
+     <div class="hero"><div><b>🪙</b>買配件</div><div><b>👆</b>顧茶園</div><div><b>🍵</b>收成</div><div><b>💱</b>寄出或轉賣</div></div></div>
+     <div class="grid">${TEAS.map(t=>`<div class="tea" onclick="pickTea('${t.id}')"><div class="thumb">${scene(t.id,5)}<span class="badge-days">🌱 ${t.days} 天</span></div>
+       <div class="nm">${t.name}</div><div class="rg">${t.region}${t.alt?'・'+t.alt:''}</div><div class="rg">${t.season}採收・${t.note}</div>
        <div class="pr">NT$${fmt(minPrice(t))} 起</div></div>`).join('')}</div>
      <p class="mute" style="text-align:center">茶款、規格、售價依 <a href="https://41tea.my1shop.com/" target="_blank">茶香四溢官網</a>・每包 75g 真空包裝</p></section>`;
-  const p=S.plot,t=tea(p.tea),s=STEPS[p.step],c=costs(spec(t,p.spec).p)[p.step];
+  const p=S.plot,t=tea(p.tea),s=STEPS[p.step];
   const ph=PHASES.map((n,i)=>`<div class="${i<s.phase?'done':i===s.phase?'on':''}">${n}</div>`).join('');
   const dots=STEPS.map((_,i)=>`<i class="${i<p.step?'done':i===p.step?'now':''}"></i>`).join('');
   const clock=s.span?`🗓 第 ${span(t,p.step)[0]} 天`:`🕘 ${hh(s.clock[0])}`;
+  const panel=p.bought?playPanel():waiting()?waitPanel():buyPanel(t,s);
   return `<section>
     <div class="field" id="field">${scene(p.tea,p.step)}
       <div class="chip tl">${t.name}｜${t.region}${t.alt?' '+t.alt:''}</div><div class="chip tr" id="clock">${clock}</div>
       <div class="chip bl" id="stars">${starTxt(star(p.score).s)}</div></div>
     <div class="phases">${ph}</div><div class="dots">${dots}</div>
-    <div class="card" id="panel" style="margin-top:8px">${p.bought?playPanel():buyPanel(t,s,c)}</div>
+    <div class="card" id="panel" style="margin-top:8px">${panel}</div>
   </section>`;
 }
-function buyPanel(t,s,c){
-  const p=S.plot;
+const waiting=()=>S.plot&&!S.plot.bought&&S.plot.readyAt&&Date.now()<S.plot.readyAt;
+function pay(c){const b=Math.min(S.bonus,Math.floor(c*BONUS_CAP));return {bonus:b,cash:c-b}}
+function buyPanel(t,s){
+  const p=S.plot,c=costs(spec(t,p.spec).p)[p.step],y=pay(c);
   return `<div class="task"><div class="ic">${s.ic}</div><div style="flex:1"><div class="mute">第 ${p.step+1}/10 步・${when(t,p.step)}</div><b>${s.title}</b><div class="mute">${s.say}</div></div></div>
-   <button class="btn gold wide" style="margin-top:12px" onclick="buy()">買「${s.item}」🪙${fmt(c)} → 開始</button>`;
+   ${y.bonus?`<div class="mute" style="margin-top:8px">🎁 紅利折抵 ${fmt(y.bonus)}（每步最多 ${BONUS_CAP*100}%），付現 🪙${fmt(y.cash)}</div>`:''}
+   <button class="btn gold wide" style="margin-top:10px" onclick="buy()">買「${s.item}」🪙${fmt(c)} → 開始</button>`;
 }
+function waitPanel(){
+  const p=S.plot,s=STEPS[p.step],left=Math.max(0,Math.ceil((p.readyAt-Date.now())/1000)),k=1-left/WAIT[p.step-1];
+  return `<div class="task"><div class="ic grow">🌱</div><div style="flex:1"><div class="mute">茶芽生長中，下一步「${s.title}」</div><b class="cd" id="cd">${mmss(left)}</b></div></div>
+   <div class="tbar"><b id="wbar" style="width:${k*100}%"></b></div>
+   <div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="remindMe()">${p.remind?'✅ 長好會通知你':'🔔 長好了提醒我'}</button>
+   <button class="btn gold" style="flex:1" onclick="skipWait()">⚡ 加速肥 🪙${SKIP}</button></div>`;
+}
+const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function remindMe(){S.plot.remind=1;save();askNotify();toast('長好了會在 🔔 提醒你');render()}
+function skipWait(){if(S.bal<SKIP){toast('茶幣不足');openTopup(SKIP-S.bal);return}S.bal-=SKIP;S.plot.readyAt=0;log('加速肥',-SKIP);save();SFX.ok();toast('🌱 茶芽一下子長好了！');render()}
 function playPanel(){
   const s=STEPS[S.plot.step];
   let ctl='';
-  if(s.game==='tap')ctl=`<button class="btn ghost wide" onclick="autoDo()">⚡ 交給工人自動完成（🪙${AUTO}）</button>`;
+  if(s.game==='tap')ctl=`<button class="btn ghost wide" onclick="autoDo()">👷 交給工人自動完成（🪙${AUTO}）</button>`;
   if(s.game==='bell')ctl=`<button class="btn wide" id="act" disabled onclick="ring()">🔔 浪菁</button>`;
   if(s.game==='gauge')ctl=`<div class="gauge"><div class="ndl" id="ndl"></div></div><button class="btn wide" onclick="stopGauge()">🔥 停火</button>`;
   if(s.game==='mash')ctl=`<button class="btn wide" id="act" onclick="mash()" style="font-size:22px">🌀 揉！</button>`;
@@ -370,20 +442,24 @@ function pickTea(id){
    <div class="mute">🌱 育成 ${t.days} 天（海拔越高長得越慢）・${t.season}採收｜<a href="${t.url}" target="_blank">官網商品頁 ↗</a></div>
    <h3 style="margin-top:12px">選規格（官網售價）</h3>
    ${t.specs.map((x,i)=>`<div class="opt ${i?'':'sel'}" onclick="selSpec(this,${i})"><span>${x.n}</span><span>${x.o?`<s class="mute">NT$${fmt(x.o)}</s> `:''}<b class="big" style="font-size:18px">NT$${fmt(x.p)}</b></span></div>`).join('')}
-   <p class="mute">10 步配件加起來剛好等於官網售價。種出特等茶，轉賣可拿回 105%。</p>
+   <p class="mute">10 步配件加起來＝官網售價。特等茶轉賣：現金 ${STARS[0].cash*100}% ＋ 紅利 ${STARS[0].bonus*100}%，總價值 ${Math.round((STARS[0].cash+STARS[0].bonus)*100)}%。</p>
    <button class="btn wide" onclick="startPlot('${id}')">開始種「${t.name}」</button>`);
   window._spec=0;
 }
 function selSpec(el,i){window._spec=i;el.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel')}
-function startPlot(id){S.plot={tea:id,spec:window._spec||0,step:0,bought:false,score:100,spent:0};save();closeSheet();render()}
+function startPlot(id){S.plot={tea:id,spec:window._spec||0,step:0,bought:false,score:100,cash:0,bon:0,readyAt:0};save();closeSheet();SFX.ok();render()}
 function buy(){
-  const p=S.plot,t=tea(p.tea),s=STEPS[p.step],c=costs(spec(t,p.spec).p)[p.step];
-  if(S.bal<c){toast(`茶幣不足，還差 ${fmt(c-S.bal)}`);openTopup(c-S.bal);return}
-  S.bal-=c;p.spent+=c;p.bought=true;log(`買 ${s.item}（${t.name}）`,-c);save();render();
+  const p=S.plot,t=tea(p.tea),s=STEPS[p.step],c=costs(spec(t,p.spec).p)[p.step],y=pay(c);
+  if(S.bal<y.cash){toast(`茶幣不足，還差 ${fmt(y.cash-S.bal)}`);openTopup(y.cash-S.bal);return}
+  S.bal-=y.cash;S.bonus-=y.bonus;p.cash+=y.cash;p.bon+=y.bonus;p.bought=true;
+  log(`買 ${s.item}（${t.name}）`,-y.cash);if(y.bonus)log(`紅利折抵 ${s.item}`,-y.bonus,'bonus');
+  delete S.noted['low'+p.step];save();SFX.coin();render();
 }
-function lose(n,x,y){const p=S.plot;p.score=Math.max(20,p.score-n);$('stars')&&($('stars').textContent=starTxt(star(p.score).s));if(x!=null)floatTxt('−'+n,x,y,'#ff6b4a')}
+function lose(n,x,y){const p=S.plot;p.score=Math.max(20,p.score-n);SFX.bad();$('stars')&&($('stars').textContent=starTxt(star(p.score).s));if(x!=null)floatTxt('−'+n,x,y,'#ff6b4a')}
 function floatTxt(txt,x,y,col){const f=$('field');if(!f)return;const e=document.createElement('div');e.className='float';e.textContent=txt;e.style.left=x+'%';e.style.top=y+'%';e.style.color=col;f.appendChild(e);setTimeout(()=>e.remove(),800)}
-function done(msg){stopRun();const p=S.plot;p.step++;p.bought=false;save();toast(msg||`完成「${STEPS[p.step-1].title}」`);
+function done(msg){stopRun();const p=S.plot,i=p.step;p.step++;p.bought=false;p.remind=0;
+  p.readyAt=i<WAIT.length&&p.step<STEPS.length?Date.now()+WAIT[i]*1000:0;   // 育成期：每步之後要等茶芽長
+  save();SFX.ok();toast(msg||`完成「${STEPS[i].title}」`);
   if(p.step>=STEPS.length)return finish();render()}
 
 /* ===== 小遊戲引擎 ===== */
@@ -397,9 +473,9 @@ function startRun(){
   const k=()=>Math.min(1,(Date.now()-t0)/dur);
   const bar=v=>$('tbar')&&($('tbar').style.width=v*100+'%');
   const spawn=(emo,good,life)=>{const f=$('field');if(!f)return;const e=document.createElement('div');e.className='ev';e.textContent=emo;
-    const x=8+Math.random()*84,y=46+Math.random()*44;e.style.left=x+'%';e.style.top=y+'%';e._x=x;e._y=y;e._good=good;
+    const x=8+Math.random()*84,y=46+Math.random()*44;e.style.left=x+'%';e.style.top=y+'%';
     e.onclick=()=>{if(e._hit)return;e._hit=1;e.classList.add('gone');setTimeout(()=>e.remove(),250);
-      if(s.game==='pick'){if(good){floatTxt('+1',x,y,'#9be15d');run.got++}else lose(LOSS.bad,x,y)}else floatTxt('✓',x,y,'#fff')};
+      if(s.game==='pick'){if(good){SFX.hit();floatTxt('+1',x,y,'#9be15d');run.got++}else lose(LOSS.bad,x,y)}else{SFX.hit();floatTxt('✓',x,y,'#fff')}};
     f.appendChild(e);setTimeout(()=>{if(!e._hit&&e.isConnected){e.remove();if(good)lose(LOSS.miss,x,y)}},life)};
   if(s.game==='tap'){
     const [d0,d1]=span(t,p.step);let lastDay=-1;
@@ -418,8 +494,8 @@ function startRun(){
     const rings=[.22,.52,.82];let ri=0;run.win=0;
     run.iv=setInterval(()=>{const v=k();bar(v);const h=lerp(14,22,v);run.h=h;setClock('🕘 '+hh(h));
       if(Math.abs(h-Math.round(h))<.07)paint({h,shake:run.win>0});
-      if(ri<rings.length&&v>=rings[ri]){ri++;run.win=Date.now()+1400;const b=$('act');b.disabled=false;b.textContent='🔔 鈴響了！浪菁！';floatTxt('🔔',50,40,'#fff');
-        run.to=setTimeout(()=>{if(run&&run.win){run.win=0;lose(LOSS.bell,50,40);toast('慢了一步，茶菁悶到了');const b=$('act');if(b){b.disabled=true;b.textContent='🔔 浪菁'}}},1400)}
+      if(ri<rings.length&&v>=rings[ri]){ri++;run.win=Date.now()+1400;const b=$('act');b.disabled=false;b.textContent='🔔 鈴響了！浪菁！';b.classList.add('pulse');beep(1200,.25,'sine',.06);floatTxt('🔔',50,40,'#fff');
+        run.to=setTimeout(()=>{if(run&&run.win){run.win=0;lose(LOSS.bell,50,40);toast('慢了一步，茶菁悶到了');const b=$('act');if(b){b.disabled=true;b.textContent='🔔 浪菁';b.classList.remove('pulse')}}},1400)}
       if(v>=1)done('萎凋完成，茶菁飄出花香')},150);
   }
   if(s.game==='gauge'){
@@ -434,8 +510,8 @@ function startRun(){
       if(v>=1){const r=Math.min(1,run.taps/run.need);if(r<1)lose(Math.round((1-r)*LOSS.mash));done(r>=1?'揉成漂亮的球形！':'球揉得有點鬆')}},200);
   }
 }
-function ring(){if(!run||!run.win)return;run.win=0;clearTimeout(run.to);floatTxt('完美浪菁！',50,40,'#fff');const b=$('act');b.disabled=true;b.textContent='🔔 浪菁';paint({h:run.h,shake:1})}
-function mash(){if(!run)return;run.taps++;const r=Math.min(1,run.taps/run.need);paint({ball:r,shake:1,h:0});const b=$('act');b.textContent=r>=1?'✨ 揉好了！':`🌀 揉！ ${Math.round(r*100)}%`}
+function ring(){if(!run||!run.win)return;run.win=0;clearTimeout(run.to);SFX.hit();floatTxt('完美浪菁！',50,40,'#fff');const b=$('act');b.disabled=true;b.textContent='🔔 浪菁';b.classList.remove('pulse');paint({h:run.h,shake:1})}
+function mash(){if(!run)return;run.taps++;beep(300+run.taps*20,.04,'triangle',.05);const r=Math.min(1,run.taps/run.need);paint({ball:r,shake:1,h:0});const b=$('act');b.textContent=r>=1?'✨ 揉好了！':`🌀 揉！ ${Math.round(r*100)}%`}
 function stopGauge(){
   if(!run)return;const off=Math.abs(run.x-50);
   const loss=off<=8?0:Math.round(Math.min(LOSS.gauge,(off-8)/42*LOSS.gauge));
@@ -446,55 +522,100 @@ function autoDo(){if(S.bal<AUTO){toast('茶幣不足');openTopup(AUTO-S.bal);ret
   S.bal-=AUTO;log(`工人代做「${STEPS[S.plot.step].title}」`,-AUTO);done(`工人幫你完成「${STEPS[S.plot.step].title}」`)}
 function finish(){
   const p=S.plot,t=tea(p.tea),sp=spec(t,p.spec),st=star(p.score);
-  const pack={id:S.seq++,tea:p.tea,spec:p.spec,score:p.score,spent:p.spent,t:Date.now()};
-  S.packs.unshift(pack);S.plot=null;log(`收成 ${t.name} ${sp.n}（${st.name}）`,0);save();render();
+  const pack={id:S.seq++,tea:p.tea,spec:p.spec,score:p.score,cash:p.cash,bon:p.bon,t:Date.now()};
+  const before=level().lv;S.xp+=st.s*20+10;const up=level().lv>before;
+  S.packs.unshift(pack);S.plot=null;S.harvests=(S.harvests||0)+1;log(`收成 ${t.name} ${sp.n}（${st.name}）`,0);save();render();
+  const r=resaleOf(pack);SFX.win();confetti(st.s>=5?220:120);
   sheet(`<div style="text-align:center"><div class="thumb">${scene(t.id,9)}</div><h2>🎉 你種出了「${t.name}」</h2>
-    <div class="stars" style="font-size:30px">${starTxt(st.s)}</div><p><b>${st.name}</b>・${sp.n}</p>
-    <p class="mute">花費 🪙${fmt(pack.spent)}｜轉賣可拿 🪙${fmt(resale(pack))}</p>
-    <button class="btn wide" onclick="closeSheet();go('store')">去倉庫：出貨或轉賣</button></div>`);
+    <div class="stars" style="font-size:32px">${starTxt(st.s)}</div><p><b>${st.name}</b>・${sp.n}・經驗 +${st.s*20+10}${up?`<br>🆙 升級成「${level().name}」！`:''}</p>
+    <div class="row"><span>寄給自己</span><b>官網商品 ${sp.n}</b></div>
+    <div class="row"><span>或轉賣</span><b>🪙${fmt(r.cash)} ＋ 🎁${fmt(r.bonus)}</b></div>
+    <button class="btn wide" style="margin-top:10px" onclick="closeSheet();go('store')">去倉庫：寄出或轉賣</button></div>`);
 }
+
+/* ===== 平台不虧本演算法 ===== */
+function resaleOf(p){const st=star(p.score),P=spec(tea(p.tea),p.spec).p;
+  return {cash:Math.floor(p.cash*st.cash), bonus:Math.floor(P*st.bonus)+Math.floor(p.bon*st.cash)}}
+function houseAudit(){   // 每款茶、每個規格、每個星等、紅利用到上限的最壞情況，逐一驗算
+  const rows=[];let ok=true;
+  TEAS.forEach(t=>t.specs.forEach((sp,si)=>{const cs=costs(sp.p),maxBon=cs.reduce((a,c)=>a+Math.floor(c*BONUS_CAP),0);
+    [0,maxBon].forEach(bon=>STARS.forEach(st=>{const cash=sp.p-bon,r=resaleOf({tea:t.id,spec:si,score:st.min,cash,bon});
+      const margin=cash-r.cash;if(margin<=0)ok=false;rows.push({tea:t.name,spec:sp.n,P:sp.p,bon,star:st.s,cashIn:cash,cashOut:r.cash,margin,bonusOut:r.bonus})}))}));
+  return {ok,rows,minMargin:Math.min(...rows.map(r=>r.margin/r.cashIn))}}
 
 /* ===== 倉庫 ===== */
 function storeView(){
   if(!S.packs.length)return `<section><div class="card" style="text-align:center"><div style="font-size:48px">📦</div><p>倉庫還是空的</p><button class="btn" onclick="go('farm')">去種茶</button></div></section>`;
-  return `<section>${S.packs.map(p=>{const t=tea(p.tea),st=star(p.score),r=resale(p),d=r-p.spent;
+  return `<section>${S.packs.map(p=>{const t=tea(p.tea),st=star(p.score),r=resaleOf(p),cost=p.cash+p.bon,val=r.cash+r.bonus,d=val-cost;
     return `<div class="card"><div class="pack"><div class="bag">${t.name}</div><div style="flex:1">
       <b>${t.name}</b> <span class="mute">${spec(t,p.spec).n}</span><br><span class="stars">${starTxt(st.s)}</span> <b>${st.name}</b><br>
-      <span class="mute">成本 🪙${fmt(p.spent)}｜轉賣 🪙${fmt(r)}（<b style="color:${d>=0?'var(--leaf)':'var(--warn)'}">${d>=0?'賺':'虧'} ${fmt(Math.abs(d))}</b>）</span></div></div>
+      <span class="mute">成本 ${fmt(cost)}｜轉賣 🪙${fmt(r.cash)} ＋ 🎁${fmt(r.bonus)}（總價值 <b style="color:${d>=0?'var(--leaf)':'var(--warn)'}">${d>=0?'+':''}${fmt(d)}</b>）</span></div></div>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" onclick="shipForm(${p.id})">🚚 寄給我</button>
-      <button class="btn gold" style="flex:1" onclick="sell(${p.id})">💱 轉賣 🪙${fmt(r)}</button></div></div>`}).join('')}</section>`;
+      <button class="btn gold" style="flex:1" onclick="sell(${p.id})">💱 轉賣</button></div></div>`}).join('')}</section>`;
 }
-function sell(id){const p=S.packs.find(x=>x.id===id),t=tea(p.tea),st=star(p.score);
-  sheet(`<h2>轉賣「${t.name}」</h2><div class="row"><span>官網售價</span><b>NT$${fmt(spec(t,p.spec).p)}</b></div>
-   <div class="row"><span>等級 <span class="stars">${starTxt(st.s)}</span> ${st.name}</span><b>× ${Math.round(st.rate*100)}%</b></div>
-   <div class="row"><span>你拿到</span><b class="big">🪙${fmt(resale(p))}</b></div><button class="btn gold wide" style="margin-top:10px" onclick="doSell(${id})">確認轉賣</button>`)}
-function doSell(id){const i=S.packs.findIndex(x=>x.id===id),p=S.packs[i],v=resale(p);S.packs.splice(i,1);S.bal+=v;log(`轉賣 ${tea(p.tea).name}（${star(p.score).name}）`,v);save();closeSheet();toast(`入帳 🪙${fmt(v)}`);render()}
+function sell(id){const p=S.packs.find(x=>x.id===id),t=tea(p.tea),st=star(p.score),r=resaleOf(p);
+  sheet(`<h2>轉賣「${t.name}」</h2>
+   <div class="row"><span>你付的</span><b>🪙${fmt(p.cash)}${p.bon?` ＋ 🎁${fmt(p.bon)}`:''}</b></div>
+   <div class="row"><span>等級 <span class="stars">${starTxt(st.s)}</span> ${st.name}</span><b>現金 ${st.cash*100}%${st.bonus?` ＋ 紅利 ${st.bonus*100}%`:''}</b></div>
+   <div class="row"><span>🪙 現金茶幣（可提領）</span><b class="big">${fmt(r.cash)}</b></div>
+   <div class="row"><span>🎁 紅利（可折抵配件）</span><b class="big" style="color:var(--leaf)">${fmt(r.bonus)}</b></div>
+   <p class="mute">紅利不能提領，每一步配件最多折抵 ${BONUS_CAP*100}%。</p>
+   <button class="btn gold wide" onclick="doSell(${id})">確認轉賣</button>`)}
+function doSell(id){const i=S.packs.findIndex(x=>x.id===id),p=S.packs[i],r=resaleOf(p);S.packs.splice(i,1);S.bal+=r.cash;S.bonus+=r.bonus;
+  log(`轉賣 ${tea(p.tea).name}（${star(p.score).name}）`,r.cash);if(r.bonus)log('轉賣紅利',r.bonus,'bonus');save();closeSheet();SFX.coin();toast(`入帳 🪙${fmt(r.cash)}${r.bonus?` ＋ 🎁${fmt(r.bonus)}`:''}`);render()}
 function shipForm(id){const p=S.packs.find(x=>x.id===id),t=tea(p.tea);
   sheet(`<h2>寄出「${t.name}」${spec(t,p.spec).n}</h2><p class="mute">示範版不會送出，也不會儲存你填的資料。</p>
    <label>收件人</label><input id="sn"><label>手機</label><input id="sp" inputmode="tel"><label>地址</label><input id="sa">
    <button class="btn wide" onclick="doShip(${id})">確認寄出</button>`)}
 function doShip(id){if(!$('sn').value||!$('sp').value||!$('sa').value){toast('請填完整收件資料');return}
-  const i=S.packs.findIndex(x=>x.id===id),p=S.packs.splice(i,1)[0];log(`寄出 ${tea(p.tea).name}`,0);save();closeSheet();toast('已安排出貨（示範）');render()}
+  const i=S.packs.findIndex(x=>x.id===id),p=S.packs.splice(i,1)[0];log(`寄出 ${tea(p.tea).name}`,0);save();closeSheet();SFX.ok();toast('已安排出貨（示範）');render()}
 
 /* ===== 錢包 ===== */
 function walletView(){
-  return `<section><div class="card" style="text-align:center"><div class="mute">茶幣餘額（1 茶幣 = NT$1）</div><div class="big" style="font-size:38px">🪙 ${fmt(S.bal)}</div>
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn gold" style="flex:1" onclick="openTopup()">儲值</button><button class="btn ghost" style="flex:1" onclick="withdraw()">提領現金</button></div></div>
+  return `<section><div class="card walletcard"><div class="grid" style="text-align:center">
+     <div><div class="mute">🪙 現金茶幣・可提領</div><div class="big" style="font-size:32px">${fmt(S.bal)}</div></div>
+     <div><div class="mute">🎁 紅利・可折抵配件</div><div class="big" style="font-size:32px;color:var(--leaf)">${fmt(S.bonus)}</div></div></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn gold" style="flex:1" onclick="openTopup()">儲值</button><button class="btn ghost" style="flex:1" onclick="withdraw()">提領現金</button></div></div>
     <div class="card"><h2>交易紀錄</h2>${S.log.length?S.log.map(l=>`<div class="row"><span>${l.txt}<br><span class="mute">${new Date(l.t).toLocaleString('zh-TW')}</span></span>
-    <b style="color:${l.amt>0?'var(--leaf)':l.amt<0?'var(--warn)':'var(--mute)'}">${l.amt?(l.amt>0?'+':'')+fmt(l.amt):'—'}</b></div>`).join(''):'<p class="mute">還沒有紀錄</p>'}</div>
-    <p class="mute" style="text-align:center"><a href="#" onclick="resetAll();return false">重設遊戲</a></p></section>`;
+    <b style="color:${l.amt>0?'var(--leaf)':l.amt<0?'var(--warn)':'var(--mute)'}">${l.amt?(l.amt>0?'+':'')+(l.k==='bonus'?'🎁':'🪙')+fmt(Math.abs(l.amt)):'—'}</b></div>`).join(''):'<p class="mute">還沒有紀錄</p>'}</div>
+    <p class="mute" style="text-align:center"><a href="#" onclick="S.mute=!S.mute;save();render();return false">${S.mute?'🔇 音效已關閉':'🔊 音效開啟中'}</a>・<a href="#" onclick="resetAll();return false">重設遊戲</a></p></section>`;
 }
 let topSel=0;
 function openTopup(need){topSel=TOPUP.find(v=>v>=(need||0))||TOPUP[TOPUP.length-1];
   const draw=()=>sheet(`<h2>儲值茶幣</h2>${need?`<p class="mute">還差 🪙${fmt(need)}</p>`:''}<div class="pk">${TOPUP.map(v=>`<button class="${v===topSel?'sel':''}" onclick="topSel=${v};window._draw()"><b>🪙${fmt(v)}</b>NT$${fmt(v)}</button>`).join('')}</div>
     <button class="btn gold wide" onclick="doTopup()">儲值 NT$${fmt(topSel)}（模擬）</button>`);window._draw=draw;draw()}
-function doTopup(){S.bal+=topSel;log(`儲值 NT$${fmt(topSel)}`,topSel);save();closeSheet();toast(`+🪙${fmt(topSel)}`);render()}
+function doTopup(){S.bal+=topSel;log(`儲值 NT$${fmt(topSel)}`,topSel);save();closeSheet();SFX.coin();toast(`+🪙${fmt(topSel)}`);render()}
 function withdraw(){if(S.bal<MIN_WITHDRAW){toast(`滿 🪙${MIN_WITHDRAW} 才能提領`);return}
-  sheet(`<h2>提領現金</h2><p class="mute">可提領 🪙${fmt(S.bal)}。示範版不會真的匯款。</p><label>金額</label><input id="wa" type="number" inputmode="numeric" value="${S.bal}">
+  sheet(`<h2>提領現金</h2><p class="mute">可提領 🪙${fmt(S.bal)}，每筆手續費 NT$${WITHDRAW_FEE}。紅利不能提領。示範版不會真的匯款。</p><label>金額</label><input id="wa" type="number" inputmode="numeric" value="${S.bal}">
    <label>銀行帳號（示範，不會儲存）</label><input id="wb" inputmode="numeric"><button class="btn wide" onclick="doWithdraw()">確認提領</button>`)}
 function doWithdraw(){const a=Math.floor(+$('wa').value);if(!(a>=MIN_WITHDRAW&&a<=S.bal)){toast('金額不正確');return}if(!$('wb').value){toast('請填銀行帳號');return}
-  S.bal-=a;log(`提領 NT$${fmt(a)}`,-a);save();closeSheet();toast('提領申請已送出（示範）');render()}
-function resetAll(){if(confirm('確定清除所有進度？')){localStorage.removeItem(KEY);S={bal:0,plot:null,packs:[],log:[],seq:1};go('farm');intro(0)}}
+  S.bal-=a;log(`提領 NT$${fmt(a)}（手續費 ${WITHDRAW_FEE}，實匯 ${fmt(a-WITHDRAW_FEE)}）`,-a);save();closeSheet();toast('提領申請已送出（示範）');render()}
+function resetAll(){if(confirm('確定清除所有進度？')){localStorage.removeItem(KEY);S=fresh();go('farm');intro(0)}}
+
+/* ===== 提醒中心 ===== */
+function note(key,ic,txt,to){if(S.noted[key])return;S.noted[key]=1;S.notes.unshift({id:Date.now()+Math.random(),ic,txt,to,t:Date.now(),read:0});S.notes=S.notes.slice(0,30);save();badge();push(ic+' '+txt)}
+function badge(){const n=S.notes.filter(x=>!x.read).length,b=$('badge');if(b){b.textContent=n;b.style.display=n?'grid':'none'}}
+function push(txt){try{if('Notification'in window&&Notification.permission==='granted'&&document.hidden)new Notification('我的高山茶園',{body:txt})}catch(e){}}
+function askNotify(){try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+function openNotes(){
+  const perm='Notification'in window?Notification.permission:'unsupported';
+  sheet(`<h2>🔔 提醒</h2>${perm==='default'?`<button class="btn ghost wide" onclick="askNotify();closeSheet()">開啟手機通知（離開畫面也提醒你）</button>`:''}
+    ${S.notes.length?S.notes.map(n=>`<div class="row note ${n.read?'':'unread'}" onclick="closeSheet();go('${n.to||'farm'}')"><span>${n.ic} ${n.txt}<br><span class="mute">${new Date(n.t).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}</span></span><span>›</span></div>`).join(''):'<p class="mute">目前沒有提醒</p>'}`);
+  S.notes.forEach(n=>n.read=1);save();badge();
+}
+function checkReminders(){
+  const p=S.plot,now=Date.now(),today=new Date().toDateString();
+  if(S.check!==today)note('check'+today,'📅','今天還沒簽到，簽到送 🎁 紅利','farm');
+  if(p&&p.readyAt&&now>=p.readyAt){note('ready'+p.step+'_'+p.readyAt,'🌱',`茶芽長好了！可以「${STEPS[p.step].title}」了`,'farm');p.readyAt=0;save();if(tab==='farm'&&!p.bought)render()}
+  if(p&&!p.bought&&!waiting()){const c=costs(spec(tea(p.tea),p.spec).p)[p.step],need=pay(c).cash;if(S.bal<need)note('low'+p.step,'🪙',`下一步「${STEPS[p.step].title}」要 🪙${fmt(need)}，餘額不夠，記得儲值`,'wallet')}
+  if(p&&!p.bought&&STEPS[p.step].phase===1)note('harvest'+p.tea+p.cash,'🧺','茶芽長到一心二葉，可以採茶了！','farm');
+  S.packs.forEach(k=>{if(now-k.t>PACK_REMIND*1000)note('pack'+k.id,'📦',`「${tea(k.tea).name}」還在倉庫，寄給自己或轉賣吧`,'store')});
+  if(!p&&S.bonus>=50)note('bonus'+Math.floor(S.bonus/50),'🎁',`你有 ${fmt(S.bonus)} 紅利，種下一包可以折抵`,'farm');
+}
+function tick(){
+  if(tab==='farm'&&waiting()){const p=S.plot,left=Math.max(0,Math.ceil((p.readyAt-Date.now())/1000));$('cd')&&($('cd').textContent=mmss(left));$('wbar')&&($('wbar').style.width=(1-left/WAIT[p.step-1])*100+'%')}
+  checkReminders();
+}
 
 /* ===== 玩法 ===== */
 function rulesView(){
@@ -503,34 +624,52 @@ function rulesView(){
   <div class="card"><h2>🍵 三句話玩懂</h2>
     <div class="row"><span>① 選茶、選規格</span><span class="mute">價格跟官網一樣</span></div>
     <div class="row"><span>② 10 步，每步先買配件再照顧</span><span class="mute">配件加總＝官網價</span></div>
-    <div class="row"><span>③ 收成：寄給自己，或轉賣換茶幣</span><span class="mute">種得好轉賣還能賺</span></div></div>
+    <div class="row"><span>③ 收成：寄給自己，或轉賣</span><span class="mute">特等總價值 ${Math.round((STARS[0].cash+STARS[0].bonus)*100)}%</span></div></div>
+
+  <div class="card"><h2>⭐ 轉賣拿多少（全部公開）</h2><div class="mute">從 5 顆星開始，失誤會掉星</div>
+    <div class="row mute"><span>星等</span><span>🪙 現金</span><span>🎁 紅利</span><span>總價值</span></div>
+    ${STARS.map(x=>`<div class="row"><span class="stars">${starTxt(x.s)}</span><span>${x.cash*100}%</span><span>${x.bonus*100}%</span><b>${Math.round((x.cash+x.bonus)*100)}%</b></div>`).join('')}
+    <p class="mute">・🪙 現金＝你付的現金 × 比例，可以提領。<br>・🎁 紅利＝官網價 × 比例，只能折抵配件，每一步最多折 ${BONUS_CAP*100}%，不能提領。<br>・只有特等的總價值超過成本；現金部分一定比付出的少。</p></div>
 
   <div class="card"><h2>⏳ 茶園時間軸</h2><div class="mute">以「${ex.name}」${sp.n} NT$${fmt(sp.p)} 為例（育成 ${ex.days} 天）</div>
     ${STEPS.map((s,i)=>`${i===0||STEPS[i-1].phase!==s.phase?`<h3 style="margin-top:10px">${PHASES[s.phase]}</h3>`:''}<div class="tl-item"><div class="t">${when(ex,i)}</div><div style="flex:1">${s.ic} <b>${s.title}</b><br><span class="mute">${s.say}</span></div><div class="mute">🪙${fmt(cs[i])}</div></div>`).join('')}
-    <p class="mute">海拔越高，茶長得越慢：杉林溪 45 天、梨山 55 天、華崗 60 天、大禹嶺 70 天。</p></div>
+    <p class="mute">育成期每一步做完，要等茶芽長 ${WAIT[0]} 秒才能做下一步，可以按「提醒我」，或付 🪙${SKIP} 加速肥。<br>不想玩小遊戲？育成期每步可付 🪙${AUTO} 交給工人，不掉星。</p></div>
 
-  <div class="card"><h2>⭐ 星等＝品質＝轉賣價</h2><div class="mute">從 5 顆星開始，失誤會掉星</div>
-    ${STARS.map(x=>`<div class="row"><span class="stars">${starTxt(x.s)}</span><span>${x.name}</span><b>官網價 × ${Math.round(x.rate*100)}%</b></div>`).join('')}
-    <p class="mute">會掉星的情況：雜草、蝸牛、太陽、葉蟬、霜沒點到；採到 🍂 老葉；浪菁慢了；火候偏了；團揉沒揉完。<br>不想玩小遊戲？育成期每步可付 🪙${AUTO} 交給工人，不掉星。</p></div>
+  <div class="card"><h2>🔔 提醒</h2>
+    <div class="row"><span>🌱 茶芽長好了</span><span class="mute">可以做下一步</span></div>
+    <div class="row"><span>🪙 餘額不夠下一步</span><span class="mute">提早儲值</span></div>
+    <div class="row"><span>📦 茶還在倉庫</span><span class="mute">寄出或轉賣</span></div>
+    <div class="row"><span>📅 每日簽到</span><span class="mute">+🎁${CHECKIN}，連續 7 天三倍</span></div>
+    <p class="mute">右上角 🔔 看提醒；開啟手機通知後，離開畫面也會提醒你。</p></div>
 
   <div class="card"><h2>💰 錢包</h2>
     <div class="row"><span>儲值</span><span>${TOPUP.map(v=>'NT$'+fmt(v)).join('／')}</span></div>
-    <div class="row"><span>提領</span><span>滿 🪙${MIN_WITHDRAW}</span></div>
+    <div class="row"><span>提領</span><span>滿 🪙${MIN_WITHDRAW}，每筆手續費 NT$${WITHDRAW_FEE}</span></div>
     <div class="row"><span>匯率</span><span>1 茶幣 = NT$1</span></div></div>
 
   <div class="card"><p class="mute">・示範版：儲值、出貨、提領都是模擬的。<br>・進度存在這支手機的瀏覽器。<br>・一次種一塊茶園，收成後才能種下一款。<br>・茶款、規格、售價以茶香四溢官網為準。</p>
-    <button class="btn ghost wide" onclick="intro(0)">重看新手導覽</button></div></section>`;
+    <button class="btn ghost wide" onclick="intro(0)">重看新手導覽</button>
+    <p style="text-align:center"><a href="#" class="mute" onclick="ownerView();return false">📊 營運試算（業者用）</a></p></div></section>`;
 }
-const INTRO=[['🏔️','親手種一包高山茶','杉林溪、福壽梨山、華崗、大禹嶺，選一座山頭開始。'],['🪙','每一步先買配件','10 步配件加起來，就是官網的售價。'],['👆','點一點顧茶園','點掉害蟲、只採一心二葉、抓準火候，星星越多茶越好。'],['🍵','寄給自己或轉賣','特等茶轉賣能拿回 105%，也能提領現金。']];
+function ownerView(){
+  const a=houseAudit(),by={};a.rows.forEach(r=>{const k=r.tea+r.spec;if(!by[k]||r.margin<by[k].margin)by[k]=r});
+  sheet(`<h2>📊 營運試算</h2><p>${a.ok?'✅ 所有茶款、規格、星等都驗算過：<b>轉賣時平台現金一定為正</b>。':'⚠️ 有組合會讓平台現金虧損，請調整參數。'}</p>
+   <p class="mute">最壞情況（玩家用滿紅利、拿特等）下，每包平台至少留下 ${Math.round(a.minMargin*100)}% 的現金，茶葉還回到庫存可再賣。</p>
+   <div class="row mute"><span>茶款・規格</span><span>收現金</span><span>退現金</span><span>平台留</span></div>
+   ${Object.values(by).map(r=>`<div class="row"><span>${r.tea}<br><span class="mute">${r.spec}</span></span><span>${fmt(r.cashIn)}</span><span>${fmt(r.cashOut)}</span><b style="color:var(--leaf)">+${fmt(r.margin)}</b></div>`).join('')}
+   <p class="mute">另有收入：工人代做 🪙${AUTO}／次、加速肥 🪙${SKIP}／次、提領手續費 NT$${WITHDRAW_FEE}／筆。寄出的茶照官網正常售價計。</p>`)}
+const INTRO=[['🏔️','親手種一包高山茶','杉林溪、福壽梨山、華崗、大禹嶺，選一座山頭開始。'],['🪙','每一步先買配件','10 步配件加起來，就是官網的售價。'],['👆','點一點顧茶園','點掉害蟲、只採一心二葉、抓準火候，星星越多茶越好。'],['🍵','寄給自己或轉賣','特等茶轉賣：現金 90% ＋ 紅利 20%，總價值 110%。']];
 function intro(i){const [ic,ti,tx]=INTRO[i],last=i===INTRO.length-1;
-  sheet(`<div style="text-align:center;padding:6px 4px"><div style="font-size:64px">${ic}</div><h2>${ti}</h2><p>${tx}</p>
+  sheet(`<div style="text-align:center;padding:6px 4px"><div style="font-size:64px" class="grow">${ic}</div><h2>${ti}</h2><p>${tx}</p>
     <div style="display:flex;justify-content:center;gap:6px;margin:12px 0">${INTRO.map((_,k)=>`<i style="width:8px;height:8px;border-radius:4px;background:${k===i?'var(--leaf)':'var(--line)'}"></i>`).join('')}</div>
     <button class="btn wide" onclick="${last?"S.seenIntro=1;save();closeSheet()":`intro(${i+1})`}">${last?'開始種茶':'下一步'}</button>
     ${last?'':`<p><a href="#" onclick="S.seenIntro=1;save();closeSheet();return false" class="mute">略過</a></p>`}</div>`)}
 
 function sheet(h){$('sheet').innerHTML=h;$('mask').classList.add('on')}
 function closeSheet(){$('mask').classList.remove('on')}
-render();if(!S.seenIntro)intro(0);
+console.log('平台不虧本驗算',houseAudit().ok?'通過':'未通過');
+render();if(!S.seenIntro)intro(0);setInterval(tick,1000);
+
 </script>
 </body>
 </html>
