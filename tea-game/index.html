@@ -5,564 +5,532 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>我的高山茶園</title>
 <style>
-:root{
-  --bg:#f4efe4; --card:#fffdf8; --ink:#2b2a24; --mute:#7a7465;
-  --leaf:#3f7a3a; --leaf2:#6aa84f; --tea:#b5832f; --line:#e4dccb; --warn:#c0492f;
-}
+:root{--bg:#f3eee2;--card:#fffdf8;--ink:#2b2a24;--mute:#7a7465;--leaf:#3f7a3a;--leaf2:#6aa84f;--tea:#b5832f;--line:#e6dfcf;--warn:#c0492f;--star:#f2b631}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.5}
 .app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:84px}
-header{position:sticky;top:0;z-index:5;background:var(--leaf);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+header{position:sticky;top:0;z-index:5;background:var(--leaf);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
 header h1{font-size:17px;margin:0;letter-spacing:1px}
 .wallet{display:flex;align-items:center;gap:8px}
 .coin{background:rgba(255,255,255,.18);border-radius:20px;padding:4px 12px;font-weight:700}
-.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--leaf);color:#fff}
+.btn{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:800;cursor:pointer;background:var(--leaf);color:#fff}
 .btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
 .btn.ghost{background:transparent;border:1.5px solid var(--leaf);color:var(--leaf)}
-.btn.gold{background:var(--tea)}
-.btn.light{background:#fff;color:var(--leaf)}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.demo{background:#fff3d6;color:#7a5a12;font-size:12px;text-align:center;padding:6px 12px}
-section{padding:14px 14px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-h2{font-size:16px;margin:0 0 10px}
+.btn.gold{background:var(--tea)} .btn.light{background:#fff;color:var(--leaf)}
+.btn.wide{width:100%;font-size:17px;padding:14px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:active:not(:disabled){transform:scale(.97)}
+.demo{background:#fff3d6;color:#7a5a12;font-size:12px;text-align:center;padding:5px 12px}
+section{padding:12px 12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 8px} h3{font-size:15px;margin:0 0 6px}
 .mute{color:var(--mute);font-size:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tea{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;cursor:pointer;position:relative}
+.tea{border:1.5px solid var(--line);border-radius:14px;padding:8px 8px 10px;background:#fff;cursor:pointer}
 .tea:active{transform:scale(.98)}
 .tea .nm{font-size:17px;font-weight:800;color:var(--leaf)}
 .tea .rg{font-size:12px;color:var(--mute)}
-.tea .pr{margin-top:6px;font-weight:700;color:var(--tea)}
-.tag{display:inline-block;font-size:11px;background:#eef5e9;color:var(--leaf);border-radius:6px;padding:1px 6px;margin-top:4px}
-.steps{display:flex;gap:4px;margin:8px 0 12px}
-.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
-.steps i.done{background:var(--leaf2)} .steps i.now{background:var(--tea)}
-.field{position:relative;aspect-ratio:5/3;border-radius:12px;overflow:hidden;background:#cfe6f5;user-select:none;margin-bottom:10px}
-.chip{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.85);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;color:#2b4a26}
-.thumb{position:relative;aspect-ratio:5/3;border-radius:8px;overflow:hidden;margin:-4px -4px 8px}
-.thumb svg{position:absolute;inset:0;width:100%;height:100%}
-.field svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ev{position:absolute;font-size:30px;cursor:pointer;animation:pop .25s ease-out;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
-.timer{position:absolute;left:10px;right:10px;bottom:10px;height:8px;background:rgba(255,255,255,.6);border-radius:4px;overflow:hidden}
-.timer b{display:block;height:100%;background:var(--tea);width:0}
-.hint{position:absolute;left:0;right:0;top:34px;text-align:center;font-weight:700;color:#24421f;text-shadow:0 1px 0 #fff}
-.shopitem{display:flex;align-items:center;gap:12px}
-.shopitem .ic{font-size:38px;width:54px;height:54px;display:grid;place-items:center;background:#f3efe2;border-radius:12px}
-.shopitem .tx{flex:1}
-.shopitem .tx b{display:block}
-.q{display:flex;align-items:center;gap:8px;font-size:13px}
-.q .bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
-.q .bar b{display:block;height:100%;background:linear-gradient(90deg,var(--warn),var(--tea),var(--leaf2))}
-.gauge{position:relative;height:34px;border-radius:8px;background:linear-gradient(90deg,#e9d9b8 0 40%,#9fcf7a 40% 60%,#e9d9b8 60% 100%);margin:12px 0}
-.gauge .ndl{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--warn);border-radius:2px;left:0}
-.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tea .pr{font-weight:800;color:var(--tea)}
+.thumb{position:relative;aspect-ratio:5/3;border-radius:9px;overflow:hidden;margin-bottom:6px}
+.thumb svg,.field svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.field{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#cfe6f5;user-select:none}
+.chip{position:absolute;background:rgba(255,255,255,.88);border-radius:9px;padding:2px 9px;font-size:12px;font-weight:800;color:#2b4a26;z-index:2}
+.chip.tl{left:8px;top:8px}.chip.tr{right:8px;top:8px}.chip.bl{left:8px;bottom:8px;color:var(--star);background:rgba(30,30,20,.55);font-size:14px;letter-spacing:1px}
+.ev{position:absolute;font-size:34px;cursor:pointer;animation:pop .2s ease-out;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));z-index:3;transform:translate(-50%,-50%)}
+.ev.gone{animation:poof .25s forwards}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(0)}to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes poof{to{transform:translate(-50%,-80%) scale(1.4);opacity:0}}
+.float{position:absolute;font-weight:900;font-size:16px;z-index:4;pointer-events:none;animation:up .8s forwards;transform:translate(-50%,-50%)}
+@keyframes up{to{transform:translate(-50%,-150%);opacity:0}}
+.tbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 0}
+.tbar b{display:block;height:100%;background:var(--tea);width:0;transition:width .25s linear}
+.phases{display:flex;gap:6px;margin:10px 0 4px}
+.phases div{flex:1;text-align:center;font-size:12px;font-weight:800;padding:5px 0;border-radius:9px;background:#ebe5d6;color:var(--mute)}
+.phases div.on{background:var(--leaf);color:#fff}.phases div.done{background:#cfe3c4;color:var(--leaf)}
+.dots{display:flex;gap:4px;margin:4px 0 2px}.dots i{flex:1;height:5px;border-radius:3px;background:var(--line)}.dots i.done{background:var(--leaf2)}.dots i.now{background:var(--tea)}
+.task{display:flex;gap:12px;align-items:center}
+.task .ic{font-size:34px;width:56px;height:56px;flex:none;display:grid;place-items:center;background:#f3efe2;border-radius:14px}
+.task b{font-size:17px}
+.gauge{position:relative;height:36px;border-radius:10px;background:linear-gradient(90deg,#e9d9b8 0 42%,#9fcf7a 42% 58%,#e9d9b8 58% 100%);margin:10px 0}
+.gauge .ndl{position:absolute;top:-4px;bottom:-4px;width:5px;background:var(--warn);border-radius:3px;left:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .row:last-child{border:0}
+.stars{color:var(--star);letter-spacing:1px;white-space:nowrap}
+.tl-item{display:flex;gap:10px;padding:6px 0}.tl-item .t{width:86px;flex:none;font-weight:800;color:var(--tea);font-size:13px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#fff;border-top:1px solid var(--line);z-index:5}
 nav .in{max-width:480px;width:100%;display:flex}
-nav button{flex:1;border:0;background:none;padding:8px 0 10px;font:inherit;font-size:12px;color:var(--mute);cursor:pointer}
+nav button{flex:1;border:0;background:none;padding:7px 0 10px;font:inherit;font-size:12px;color:var(--mute);cursor:pointer}
 nav button span{display:block;font-size:22px}
-nav button.on{color:var(--leaf);font-weight:700}
+nav button.on{color:var(--leaf);font-weight:800}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .mask.on{display:flex}
-.sheet{background:var(--card);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 16px 24px;max-height:88vh;overflow:auto}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px 26px;max-height:90vh;overflow:auto}
+.opt{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;background:#fff}
+.opt.sel{border-color:var(--tea);background:#fff8ea}
 .pk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .pk button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:14px 8px;font:inherit;cursor:pointer}
-.pk button b{display:block;font-size:20px;color:var(--tea)}
-.pk button.sel{border-color:var(--tea);background:#fff8ea}
-input{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;margin:4px 0 10px;background:#fff}
-.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:rgba(30,40,25,.92);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%}
+.pk button b{display:block;font-size:20px;color:var(--tea)} .pk button.sel{border-color:var(--tea);background:#fff8ea}
+input{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;margin:4px 0 10px;background:#fff}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:rgba(30,40,25,.92);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
 .toast.on{opacity:1}
 .pack{display:flex;gap:12px;align-items:center}
-.pack .bag{width:56px;height:70px;border-radius:8px 8px 12px 12px;background:linear-gradient(160deg,var(--leaf),#244a21);color:#f6e7c0;display:grid;place-items:center;font-weight:800;font-size:13px;writing-mode:vertical-rl;letter-spacing:2px;flex:none}
-.grade{font-weight:800;color:var(--tea)}
-.big{font-size:26px;font-weight:800;color:var(--tea)}
+.bag{width:54px;height:70px;border-radius:8px 8px 12px 12px;background:linear-gradient(160deg,var(--leaf),#244a21);color:#f6e7c0;display:grid;place-items:center;font-weight:800;font-size:13px;writing-mode:vertical-rl;letter-spacing:2px;flex:none}
+.big{font-size:26px;font-weight:900;color:var(--tea)}
+.hero{display:flex;justify-content:space-around;text-align:center;margin-top:8px}
+.hero div{font-size:12px;color:var(--mute)} .hero b{display:block;font-size:26px}
 a{color:var(--leaf)}
 </style>
 </head>
 <body>
 <div class="app">
-  <header>
-    <h1>🍃 我的高山茶園</h1>
-    <div class="wallet"><span class="coin">🪙 <span id="bal">0</span></span><button class="btn sm light" onclick="openTopup()">儲值</button></div>
-  </header>
-  <div class="demo">示範版：儲值、出貨與提領都是模擬的，不會實際扣款或匯款</div>
+  <header><h1>🍃 我的高山茶園</h1>
+    <div class="wallet"><span class="coin">🪙 <span id="bal">0</span></span><button class="btn sm light" onclick="openTopup()">儲值</button></div></header>
+  <div class="demo">示範版：儲值、出貨、提領都是模擬的，不會實際扣款或匯款</div>
   <main id="view"></main>
 </div>
 <nav><div class="in">
   <button data-tab="farm" onclick="go('farm')"><span>🌱</span>茶園</button>
   <button data-tab="store" onclick="go('store')"><span>📦</span>倉庫</button>
   <button data-tab="wallet" onclick="go('wallet')"><span>💰</span>錢包</button>
-  <button data-tab="rules" onclick="go('rules')"><span>📖</span>規則</button>
+  <button data-tab="rules" onclick="go('rules')"><span>📖</span>玩法</button>
 </div></nav>
-
-<div class="mask" id="mask" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="mask" id="mask" onclick="if(event.target===this&&!this.dataset.lock)closeSheet()"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
-/* ===== 茶款資料（參考茶香四溢 41tea.com 的商品名稱與茶區；價格為一包參考價，正式上線前請依官網更新）===== */
+/* =====================================================================
+   茶款與規格：產品名稱、茶區、規格、售價以茶香四溢官網（41tea.com）為準
+   規格標準：每包 75g（2兩）真空包裝，1 斤 = 8 包 = 600g；資料取自官網商店 41tea.my1shop.com（2026-12-20）
+   ===================================================================== */
+const W={'四兩':'150g・2 包','4兩':'150g・2 包','半斤':'300g・4 包','1斤':'600g・8 包','2斤':'1,200g・16 包','3斤':'1,800g・24 包','5斤':'3,000g・40 包'};
+const SP=(n,p,o)=>({n:`${n}（${W[n]}）`,p,o});   // p = 官網售價，o = 官網原價（有折扣才填）
+const SHOP='https://41tea.my1shop.com/products/';
 const TEAS = [
-  {id:'fanzai', name:'番仔田', region:'杉林溪', alt:'約 1,600m', note:'山頭氣、果膠感', price:800,  url:'https://www.41tea.com/'},
-  {id:'blue',   name:'藍鳳凰', region:'福壽梨山', alt:'約 2,000m 以上', note:'梨山冷韻、清甜', price:900, url:'https://www.41tea.com/product/fushou/'},
-  {id:'gold',   name:'黃金戰士', region:'大禹嶺', alt:'2,200m 以上', note:'高冷茶、喉韻厚', price:1000, url:'https://41tea.1shop.tw/products/golddayulinh'},
-  {id:'red',    name:'紅霸天', region:'大禹嶺', alt:'2,200m 以上', note:'得獎茶、生茶清香', price:1200, url:'https://www.41tea.com/product/reddayuling/'},
-  {id:'huagang',name:'華岡', region:'南投仁愛 華崗', alt:'2,100–2,500m', note:'花香、果香', price:2500, url:'https://www.41tea.com/'},
-  {id:'xianhou',name:'鮮后', region:'福壽梨山', alt:'約 2,000m 以上', note:'鮮爽、回甘悠長', price:2800, url:'https://41tea.1shop.tw/products/fushou1'},
+  {id:'fanzai', name:'番仔田',  full:'【番仔田】杉林溪茶',       region:'杉林溪',       alt:'',             note:'杉林溪高山茶', days:45, season:'4 月中',
+   url:SHOP+'shanlinsi',      specs:[SP('半斤',800),SP('1斤',1500,1600),SP('3斤',4200,4800),SP('5斤',6500,8000)]},
+  {id:'blue',   name:'藍鳳凰',  full:'【藍鳳凰】福壽梨山高冷茶', region:'福壽梨山',     alt:'',             note:'冷曠味・山頭氣・果膠質濃', days:55, season:'5 月初',
+   url:SHOP+'fushoulishan',   specs:[SP('4兩',900),SP('半斤',1700),SP('1斤',3200)]},
+  {id:'gold',   name:'黃金戰士',full:'【黃金戰士】大禹嶺高冷茶', region:'大禹嶺',       alt:'約 2,300m',    note:'清香甘甜・後韻無窮', days:70, season:'6 月初',
+   url:SHOP+'golddayulinh',   specs:[SP('4兩',1000),SP('半斤',1900,2000),SP('1斤',3500,4000),SP('3斤',10000,12000),SP('5斤',16000,20000)]},
+  {id:'red',    name:'紅霸天',  full:'【紅霸天】大禹嶺高冷茶',   region:'大禹嶺',       alt:'2,200m 以上',  note:'生茶・山韻・喉韻足', days:70, season:'6 月初',
+   url:SHOP+'reddayuling',    specs:[SP('四兩',1200),SP('半斤',2300),SP('1斤',4500),SP('3斤',13200),SP('5斤',21500)]},
+  {id:'huagang',name:'華崗',    full:'華崗高冷茶',               region:'南投仁愛 華崗',alt:'2,100–2,500m', note:'花香・果氣香・冷曠', days:60, season:'5 月底',
+   url:SHOP+'hwagun',         specs:[SP('1斤',2500),SP('3斤',7200),SP('5斤',11500)]},
+  {id:'xianhou',name:'鮮后',    full:'【鮮后】福壽梨山高冷茶',   region:'福壽梨山',     alt:'1,800m',       note:'冷礦味・梨果香', days:55, season:'5 月初',
+   url:SHOP+'fushou1-qig2xm', specs:[SP('1斤',2800,3200),SP('2斤',5000,6400)]},
 ];
 
-/* ===== 十道工序：每一關都要先買配件（佔該茶參考價的比例，合計 90%）===== */
-const STAGES = [
-  {key:'land',  title:'租茶園',   item:'高山茶園租約（一季）', ic:'🏞️', pct:.15, type:'grow', hint:'整理茶園中…點掉雜草！', ev:'🌿'},
-  {key:'seed',  title:'種茶苗',   item:'青心烏龍茶苗',        ic:'🌱', pct:.10, type:'grow', hint:'茶苗扎根中…小心土石！', ev:'🪨'},
-  {key:'fert',  title:'施肥',     item:'有機肥料',            ic:'🪴', pct:.08, type:'grow', hint:'茶樹吸收養分…點掉雜草！', ev:'🌿'},
-  {key:'water', title:'灌溉',     item:'滴灌設備',            ic:'💧', pct:.08, type:'grow', hint:'乾旱來了！點太陽澆水！', ev:'☀️'},
-  {key:'bug',   title:'防蟲',     item:'防蟲網＋苦楝油',       ic:'🛡️', pct:.08, type:'grow', hint:'小綠葉蟬出沒！快點掉！', ev:'🐛'},
-  {key:'pick',  title:'手採茶菁', item:'採茶工（一心二葉）',    ic:'✂️', pct:.14, type:'pick', hint:'點嫩葉採收，一心二葉最好！', ev:'🍃'},
-  {key:'wither',title:'萎凋浪菁', item:'萎凋布＋浪菁籃',       ic:'🌬️', pct:.07, type:'gauge',hint:'等香氣出來，在綠區按「停」'},
-  {key:'fire',  title:'殺菁揉捻', item:'炒菁機＋揉捻機租用',    ic:'🔥', pct:.10, type:'gauge',hint:'控制火候，在綠區按「停」'},
-  {key:'dry',   title:'乾燥',     item:'乾燥機電費',          ic:'♨️', pct:.06, type:'gauge',hint:'乾燥到剛好，在綠區按「停」'},
-  {key:'pack',  title:'真空包裝', item:'真空鋁箔包裝袋',       ic:'📦', pct:.04, type:'pack', hint:''},
+/* ===== 十步：每一步先買配件，配件加總 = 官網售價 =====
+   phase：育成（天數）→ 採收日 → 製茶夜（時鐘）
+   game：tap 點掉干擾｜pick 只採一心二葉｜bell 鈴響浪菁｜gauge 抓火候｜mash 連點團揉  */
+const STEPS = [
+  {title:'修剪整枝', item:'茶園租約＋修剪機', ic:'✂️', pct:.14, phase:0, span:[1,4],   game:'tap',  ev:'🌿', say:'修掉老枝，冒出來的雜草點掉！'},
+  {title:'施有機肥', item:'有機質肥料（豆粕）',ic:'🪴', pct:.08, phase:0, span:[5,15],  game:'tap',  ev:'🐌', say:'肥料下去蝸牛就來了，快點掉！'},
+  {title:'滴灌保水', item:'滴灌管線',         ic:'💧', pct:.08, phase:0, span:[16,30], game:'tap',  ev:'☀️', say:'乾季！太陽一出現就點它澆水'},
+  {title:'防小綠葉蟬',item:'黃色黏蟲板',      ic:'🐛', pct:.08, phase:0, span:[31,45], game:'tap',  ev:'🐛', say:'小綠葉蟬會咬嫩芽，見一隻點一隻'},
+  {title:'防寒護芽', item:'防寒網',           ic:'❄️', pct:.07, phase:0, span:[46,0],  game:'tap',  ev:'❄️', say:'清晨寒流！點掉霜，保住一心二葉'},
+  {title:'手採茶菁', item:'採茶工（一心二葉）', ic:'🧺', pct:.15, phase:1, clock:[9,14],  game:'pick', say:'只採 🌱 一心二葉，別碰 🍂 老葉'},
+  {title:'萎凋浪菁', item:'萎凋竹篩＋浪菁機',  ic:'🎐', pct:.08, phase:2, clock:[14,22], game:'bell', say:'鈴一響就按「浪菁」，共 3 次'},
+  {title:'炒菁殺菁', item:'炒菁機（瓦斯）',    ic:'🔥', pct:.10, phase:2, clock:[23,23], game:'gauge',say:'指針到綠區按「停火」'},
+  {title:'布球團揉', item:'布球揉捻機',       ic:'🌀', pct:.12, phase:2, clock:[0,5],   game:'mash', say:'狂點「揉」把茶葉揉成球！'},
+  {title:'焙火包裝', item:'焙籠木炭＋真空鋁箔袋',ic:'📦', pct:.10, phase:2, clock:[6,8],   game:'gauge',say:'焙火到綠區按「停火」，就能包裝'},
 ];
-const TOPUP = [300, 1000, 3000, 5000];
-const SPEEDUP = 30, FEE = .05, MIN_WITHDRAW = 500;
+const PHASES=['🌱 育成期','🧺 採收日','🔥 製茶夜'];
+const STARS=[{s:5,min:90,name:'特等',rate:1.05},{s:4,min:75,name:'頭等',rate:.95},{s:3,min:60,name:'貳等',rate:.85},{s:2,min:45,name:'參等',rate:.75},{s:1,min:0,name:'普通',rate:.65}];
+const TOPUP=[500,1000,3000,5000], AUTO=30, MIN_WITHDRAW=500;
+const LOSS={miss:3,bad:4,bell:7,gauge:12,mash:15};
 
 /* ===== 存檔 ===== */
-const KEY='teaFarmV1';
-let S = JSON.parse(localStorage.getItem(KEY)||'null') || {bal:0, plot:null, packs:[], log:[], seq:1};
+const KEY='teaFarmV2';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{bal:0,plot:null,packs:[],log:[],seq:1};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('zh-TW');
 const tea=id=>TEAS.find(t=>t.id===id);
-const cost=(t,s)=>Math.round(t.price*s.pct);
+const spec=(t,i)=>t.specs[i||0];
+const minPrice=t=>Math.min(...t.specs.map(s=>s.p));
+function costs(price){const c=STEPS.map(s=>Math.round(price*s.pct));c[c.length-1]+=price-c.reduce((a,b)=>a+b,0);return c}
+const star=sc=>STARS.find(x=>sc>=x.min);
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const resale=p=>Math.round(spec(tea(p.tea),p.spec).p*star(p.score).rate);
+const hh=h=>String(Math.floor(h)%24).padStart(2,'0')+':'+(h%1>=.5?'30':'00');
+function span(t,i){const s=STEPS[i].span.slice();if(!s[1])s[1]=t.days;return s}
+function when(t,i){const s=STEPS[i];return s.span?`第 ${span(t,i)[0]}–${span(t,i)[1]} 天`:s.clock[0]===s.clock[1]?hh(s.clock[0]):`${hh(s.clock[0])}–${hh(s.clock[1])}`}
 function log(txt,amt){S.log.unshift({t:Date.now(),txt,amt});S.log=S.log.slice(0,60)}
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
-function grade(q){return q>=.9?'特等':q>=.75?'頭等':q>=.6?'貳等':'參等'}
-function resale(p){return Math.round(tea(p.tea).price*(.7+.45*p.q))}   // 品質 100% ≈ 1.15 倍，品質 50% ≈ 0.93 倍
-let tab='farm', run=null;
+let tab='farm',run=null;
 
-function go(t){tab=t;stopRun();render()}
-function render(){
-  $('bal').textContent=fmt(S.bal);
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  $('view').innerHTML = tab==='farm'?farmView():tab==='store'?storeView():tab==='rules'?rulesView():walletView();
-  if(tab==='farm'&&S.plot&&S.plot.bought) startRun();
-}
-
-/* ===== 茶園 ===== */
-function farmView(){
-  if(!S.plot) return `<section><div class="card"><h2>選一款茶開始種</h2>
-    <div class="mute">從租地、種苗到焙火包裝，共 ${STAGES.length} 道工序，每道都要買配件。照顧得越好，品質越高，轉賣價越好。</div></div>
-    <div class="grid">${TEAS.map(t=>`<div class="tea" onclick="pickTea('${t.id}')">
-      <div class="thumb">${scene(t.id,5)}</div><div class="nm">${t.name}</div><div class="rg">${t.region}｜${t.alt}</div>
-      <span class="tag">${t.note}</span>
-      <div class="pr">配件總計 🪙${fmt(STAGES.reduce((a,s)=>a+cost(t,s),0))}</div>
-      <div class="mute">成品一包參考價 ${fmt(t.price)}</div></div>`).join('')}</div>
-    <p class="mute" style="text-align:center">茶款資料參考 <a href="https://www.41tea.com/" target="_blank">茶香四溢官網</a></p></section>`;
-  const p=S.plot,t=tea(p.tea),s=STAGES[p.step];
-  const steps=STAGES.map((_,i)=>`<i class="${i<p.step?'done':i===p.step?'now':''}"></i>`).join('');
-  const head=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
-      <h2 style="margin:0">${t.name}<span class="mute">｜${t.region}</span></h2>
-      <a class="mute" href="${t.url}" target="_blank">商品頁 ↗</a></div>
-    <div class="steps">${steps}</div>
-    <div class="q">品質 <div class="bar"><b style="width:${p.q*100}%"></b></div> ${Math.round(p.q*100)}%（${grade(p.q)}）</div></div>`;
-  const chip=`<div class="chip">${t.region}｜${t.alt}</div>`;
-  if(!p.bought) return `<section>${head}<div class="card">
-    <div class="field">${scene(p.tea,p.step)}${chip}</div>
-    <div class="mute">第 ${p.step+1} 關／${STAGES.length}：${s.title}</div>
-    <div class="shopitem" style="margin-top:8px"><div class="ic">${s.ic}</div>
-      <div class="tx"><b>${s.item}</b><span class="mute">買了才能進行「${s.title}」</span></div>
-      <button class="btn gold" onclick="buy()">🪙${fmt(cost(t,s))}</button></div></div>
-    <div class="card"><div class="mute">目前花費 🪙${fmt(p.spent)}｜剩餘配件 🪙${fmt(STAGES.slice(p.step).reduce((a,x)=>a+cost(t,x),0))}</div></div></section>`;
-  let body='';
-  if(s.type==='grow'||s.type==='pick') body=`<div class="field" id="field">${scene(p.tea,p.step)}${chip}<div class="hint">${s.hint}</div><div class="timer"><b id="tbar"></b></div></div>
-     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" onclick="speed()">⚡ 加速完成（🪙${SPEEDUP}）</button></div>`;
-  if(s.type==='gauge') body=`<div class="field">${scene(p.tea,p.step)}${chip}</div><div class="mute">${s.hint}（越接近中間品質越好）</div>
-     <div class="gauge"><div class="ndl" id="ndl"></div></div>
-     <button class="btn" style="width:100%" onclick="stopGauge()">停！</button>`;
-  if(s.type==='pack') body=`<div class="field">${scene(p.tea,p.step)}${chip}</div><div style="text-align:center;padding:4px 0">
-     <p>茶葉已焙好，裝進真空鋁箔袋就完成了！</p><button class="btn gold" onclick="finish()">完成包裝，收進倉庫</button></div>`;
-  return `<section>${head}<div class="card"><h2>第 ${p.step+1} 關：${s.title}</h2>${body}</div></section>`;
-}
-/* ===== 場景插畫：依茶區換山景，依工序換場景 ===== */
-const REGION = {
-  '大禹嶺':      {sky:['#8fa9c2','#e3ebf0'], mt:['#93a8bb','#74899e','#5b7086'], peak:'sharp', tree:'fir',   cloud:'sea',  hill:['#5f9150','#3e6b37'], sun:'#fff6d8'},
-  '福壽梨山':    {sky:['#6fb0e2','#e7f3fb'], mt:['#a7c1d6','#86a6c0','#6a8eab'], peak:'round', tree:'pear',  cloud:'puff', hill:['#6fa255','#467a3a'], sun:'#fff3c4', lake:true},
-  '杉林溪':      {sky:['#a6c7c0','#eef3ea'], mt:['#a6c2b5','#7fa394','#5e8574'], peak:'round', tree:'cedar', cloud:'fog',  hill:['#5f9a57','#3b6e3f'], sun:'#fffbe8'},
-  '南投仁愛 華崗':{sky:['#f0a979','#fde7c7'], mt:['#c7b3c3','#a897b0','#8a7d9c'], peak:'ridge', tree:'shrub', cloud:'sea',  hill:['#6e9b4e','#47743a'], sun:'#ffcf7a', dawn:true},
+/* =====================================================================
+   場景插畫：茶區決定山景；育成天數決定茶芽；時鐘決定天色
+   ===================================================================== */
+const REGION={
+  '大禹嶺':      {sky:['#86a3c0','#e3ebf0'],mt:['#9aaec0','#7a8fa4','#5d7288'],peak:'sharp',tree:'fir',  cloud:'sea', hill:['#5f9150','#3e6b37']},
+  '福壽梨山':    {sky:['#64abe2','#e7f3fb'],mt:['#abc4d8','#88a8c2','#6a8eab'],peak:'round',tree:'pear', cloud:'puff',hill:['#6fa255','#467a3a'],lake:true},
+  '杉林溪':      {sky:['#9fc4bd','#eef3ea'],mt:['#a6c2b5','#7fa394','#5e8574'],peak:'round',tree:'cedar',cloud:'fog', hill:['#5f9a57','#3b6e3f']},
+  '南投仁愛 華崗':{sky:['#7fb3dc','#f3ecd9'],mt:['#c3b3c6','#a497b2','#877c9b'],peak:'ridge',tree:'shrub',cloud:'sea', hill:['#6e9b4e','#47743a']},
 };
-let _uid=0;
+let _u=0;
 function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
-function rowY(r,x){const b=[146,168,194,224][r];return b+5*Math.sin(x/70+r*1.3)-(x-200)*.035}
-function rowPath(r,dy=0){let d='';for(let x=-30;x<=430;x+=20)d+=(d?'L':'M')+x+','+(rowY(r,x)+dy).toFixed(1);return d}
-
-function mountains(R,u){
-  let out='';const base=[96,112,126],amp=[52,40,30];
+const lerp=(a,b,k)=>a+(b-a)*k;
+function mix(c1,c2,k){const p=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));const a=p(c1),b=p(c2);return '#'+a.map((v,i)=>Math.round(lerp(v,b[i],k)).toString(16).padStart(2,'0')).join('')}
+function skyCols(R,h){
+  h=(h+24)%24;
+  if(h>=7&&h<16)return R.sky;
+  if(h>=16&&h<18)return [mix(R.sky[0],'#f39a62',(h-16)/2),mix(R.sky[1],'#fcd7a8',(h-16)/2)];
+  if(h>=18&&h<19.5)return ['#4b4a80','#ee9b72'];
+  if(h>=5&&h<7)return ['#8b86b8','#f7c69c'];
+  return ['#0c1730','#24375e'];
+}
+const darkness=h=>{h=(h+24)%24;return h>=7&&h<17?0:h>=17&&h<18.5?.12:h>=5&&h<7?.2:h>=18.5&&h<19.5?.3:.55};
+function sky(R,u,h){
+  const c=skyCols(R,h),hn=(h+24)%24,night=hn>=19.5||hn<5;
+  let s=`<defs><linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>
+    <linearGradient id="hl${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R.hill[0]}"/><stop offset="1" stop-color="${R.hill[1]}"/></linearGradient>
+    <pattern id="net${u}" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0,0L5,5M5,0L0,5" stroke="#fff" stroke-width=".7"/></pattern>
+    <radialGradient id="lamp${u}"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="300" fill="url(#sk${u})"/>`;
+  if(night){const r=rng(3);for(let i=0;i<40;i++)s+=`<circle cx="${r()*400}" cy="${r()*110}" r="${r()*1.2+.3}" fill="#fff" opacity="${.4+r()*.6}"/>`;
+    s+=`<circle cx="320" cy="40" r="13" fill="#f4f1d8"/><circle cx="326" cy="36" r="12" fill="${c[0]}"/>`}
+  else{const k=Math.min(1,Math.max(0,(hn-5)/14)),x=lerp(30,370,k),y=110-Math.sin(k*Math.PI)*85,col=hn<7||hn>=16?'#ffb35c':'#fff5cf';
+    s+=`<circle cx="${x}" cy="${y}" r="15" fill="${col}"/><circle cx="${x}" cy="${y}" r="28" fill="${col}" opacity=".3"/>`}
+  return s;
+}
+function mountains(R){
+  let out='';const base=[110,128,142],amp=[58,44,32];
   R.mt.forEach((c,i)=>{
     const r=rng(17+i*31),n=R.peak==='ridge'?9:R.peak==='sharp'?7:6,pts=[];
     for(let k=0;k<=n;k++)pts.push([k*400/n,base[i]-amp[i]*(R.peak==='ridge'?.35+.4*r():.3+.7*r())]);
-    let d=`M0,240L0,${pts[0][1]}`;
+    let d=`M0,300L0,${pts[0][1]}`;
     if(R.peak==='sharp')pts.forEach(p=>d+=`L${p[0]},${p[1]}`);
     else for(let k=0;k<n;k++){const a=pts[k],b=pts[k+1];d+=`Q${a[0]},${a[1]} ${(a[0]+b[0])/2},${(a[1]+b[1])/2}`}
-    d+=`L400,${pts[n][1]}L400,240Z`;
-    out+=`<path d="${d}" fill="${c}"/>`;
-    if(R.peak==='sharp'&&i===0)pts.forEach(p=>{if(p[1]<70)out+=`<path d="M${p[0]-9},${p[1]+10}L${p[0]},${p[1]}L${p[0]+9},${p[1]+10}Z" fill="#f4f7fa" opacity=".85"/>`});
+    out+=`<path d="${d}L400,${pts[n][1]}L400,300Z" fill="${c}"/>`;
+    if(R.peak==='sharp'&&i===0)pts.forEach(p=>{if(p[1]<80)out+=`<path d="M${p[0]-9},${p[1]+10}L${p[0]},${p[1]}L${p[0]+9},${p[1]+10}Z" fill="#f4f7fa" opacity=".85"/>`});
   });
   return out;
 }
 function clouds(R){
-  if(R.cloud==='sea'){let c='';const r=rng(5);for(let i=0;i<14;i++){const x=i*32-20,y=118+r()*10;c+=`<ellipse cx="${x}" cy="${y}" rx="${28+r()*18}" ry="${9+r()*5}" fill="#fff" opacity=".9"/>`}
+  if(R.cloud==='sea'){let c='';const r=rng(5);for(let i=0;i<15;i++)c+=`<ellipse cx="${i*30-20}" cy="${133+r()*10}" rx="${28+r()*18}" ry="${9+r()*5}" fill="#fff" opacity=".9"/>`;
     return `<g><animateTransform attributeName="transform" type="translate" values="0 0;-24 0;0 0" dur="14s" repeatCount="indefinite"/>${c}</g>`}
-  if(R.cloud==='fog')return `<g opacity=".55"><animateTransform attributeName="transform" type="translate" values="-20 0;20 0;-20 0" dur="16s" repeatCount="indefinite"/><rect x="-40" y="96" width="480" height="16" rx="8" fill="#fff"/><rect x="40" y="112" width="300" height="10" rx="5" fill="#fff"/></g>`;
-  return `<g opacity=".95"><animateTransform attributeName="transform" type="translate" values="0 0;30 0;0 0" dur="20s" repeatCount="indefinite"/>
-    <g fill="#fff"><ellipse cx="80" cy="34" rx="26" ry="9"/><ellipse cx="98" cy="28" rx="16" ry="9"/><ellipse cx="290" cy="46" rx="30" ry="8"/><ellipse cx="306" cy="40" rx="15" ry="8"/></g></g>`;
+  if(R.cloud==='fog')return `<g opacity=".55"><animateTransform attributeName="transform" type="translate" values="-20 0;20 0;-20 0" dur="16s" repeatCount="indefinite"/><rect x="-40" y="108" width="480" height="18" rx="9" fill="#fff"/><rect x="40" y="128" width="300" height="10" rx="5" fill="#fff"/></g>`;
+  return `<g><animateTransform attributeName="transform" type="translate" values="0 0;30 0;0 0" dur="20s" repeatCount="indefinite"/><g fill="#fff" opacity=".95"><ellipse cx="80" cy="40" rx="26" ry="9"/><ellipse cx="98" cy="34" rx="16" ry="9"/><ellipse cx="250" cy="56" rx="30" ry="8"/><ellipse cx="266" cy="50" rx="15" ry="8"/></g></g>`;
 }
-function sky(R,u){
-  return `<defs><linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R.sky[0]}"/><stop offset="1" stop-color="${R.sky[1]}"/></linearGradient>
-    <linearGradient id="hl${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R.hill[0]}"/><stop offset="1" stop-color="${R.hill[1]}"/></linearGradient>
-    <pattern id="net${u}" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0,0L5,5M5,0L0,5" stroke="#fff" stroke-width=".6" opacity=".8"/></pattern></defs>
-    <rect width="400" height="240" fill="url(#sk${u})"/>
-    ${R.dawn?`<circle cx="300" cy="92" r="26" fill="${R.sun}" opacity=".95"/><circle cx="300" cy="92" r="44" fill="${R.sun}" opacity=".25"/>`
-            :`<circle cx="330" cy="38" r="15" fill="${R.sun}"/><circle cx="330" cy="38" r="26" fill="${R.sun}" opacity=".3"/>`}`;
-}
-function tree(kind,x,y,s){
+function tree(k,x,y,s){
   const g=c=>`<g transform="translate(${x},${y}) scale(${s})">${c}</g>`;
-  if(kind==='fir')return g(`<rect x="-2" y="-6" width="4" height="8" fill="#4a3526"/><path d="M0,-44L-11,-22L-6,-22L-14,-6L14,-6L6,-22L11,-22Z" fill="#2f4f3a"/>`);
-  if(kind==='cedar')return g(`<rect x="-2" y="-6" width="4" height="8" fill="#4a3526"/><path d="M0,-60L-8,-6L8,-6Z" fill="#2d5a3c"/><path d="M0,-60L-3,-6L8,-6Z" fill="#244a31"/>`);
-  if(kind==='pear')return g(`<path d="M-1,0L-2,-16L2,-16L1,0Z" fill="#6b4a32"/><circle cy="-24" r="13" fill="#7fae5e"/><g fill="#fff">${[[-6,-28],[4,-30],[7,-20],[-4,-18],[0,-34]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.8"/>`).join('')}</g>`);
+  if(k==='fir')return g(`<rect x="-2" y="-6" width="4" height="8" fill="#4a3526"/><path d="M0,-46L-11,-23L-6,-23L-15,-6L15,-6L6,-23L11,-23Z" fill="#2f4f3a"/>`);
+  if(k==='cedar')return g(`<rect x="-2" y="-6" width="4" height="8" fill="#4a3526"/><path d="M0,-62L-8,-6L8,-6Z" fill="#2d5a3c"/><path d="M0,-62L-3,-6L8,-6Z" fill="#244a31"/>`);
+  if(k==='pear')return g(`<path d="M-1,0L-2,-16L2,-16L1,0Z" fill="#6b4a32"/><circle cy="-24" r="13" fill="#7fae5e"/><g fill="#fff">${[[-6,-28],[4,-30],[7,-20],[-4,-18],[0,-34]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.8"/>`).join('')}</g>`);
   return g(`<ellipse cy="-8" rx="12" ry="9" fill="#5b8a45"/><ellipse cx="-4" cy="-11" rx="6" ry="4" fill="#79a65a"/>`);
 }
-function picker(x,y,s,shirt){
+function person(x,y,s,shirt,o={}){
   return `<g transform="translate(${x},${y}) scale(${s})">
-    <rect x="4" y="-27" width="11" height="14" rx="3" fill="#a77b3f"/><path d="M5,-23h9M5,-19h9" stroke="#7d5a2b" stroke-width="1"/>
-    <path d="M-7,0L-5,-23L5,-23L7,0Z" fill="${shirt}"/>
-    <path d="M-4,-19L-12,-9" stroke="${shirt}" stroke-width="3.5" stroke-linecap="round"/>
-    <circle cy="-27" r="5" fill="#e6b98e"/>
-    <path d="M-14,-28L0,-39L14,-28Z" fill="#e8d498" stroke="#b39553" stroke-width="1"/></g>`;
+    ${o.basket?`<rect x="4" y="-27" width="11" height="14" rx="3" fill="#a77b3f"/><path d="M5,-23h9M5,-19h9" stroke="#7d5a2b"/>`:''}
+    <path d="M-7,0L-5,-23L5,-23L7,0Z" fill="${shirt}"/><path d="M-4,-19L-12,-10" stroke="${shirt}" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cy="-27" r="5" fill="#e6b98e"/>${o.hat===false?`<path d="M-5,-30a5,4 0 0 1 10,0Z" fill="#222"/>`:`<path d="M-14,-28L0,-39L14,-28Z" fill="#e8d498" stroke="#b39553"/>`}</g>`;
 }
-function hut(x,y,name){
-  return `<g transform="translate(${x},${y})"><rect x="-18" y="-18" width="36" height="18" fill="#8a6a4a"/><path d="M-23,-17L0,-32L23,-17Z" fill="#5a3d2b"/>
-    <rect x="-5" y="-12" width="9" height="12" fill="#3e2a1d"/><rect x="8" y="-13" width="7" height="6" fill="#f3e2b0"/></g>`;
+function rowY(r,x){const b=[166,190,218,252][r];return b+5*Math.sin(x/70+r*1.3)-(x-200)*.035}
+function rowPath(r,dy=0){let d='';for(let x=-30;x<=430;x+=20)d+=(d?'L':'M')+x+','+(rowY(r,x)+dy).toFixed(1);return d}
+function landscape(R,u,h){
+  let s=sky(R,u,h)+mountains(R)+clouds(R);
+  if(R.lake)s+=`<ellipse cx="160" cy="133" rx="44" ry="5" fill="#7fb2d4"/><ellipse cx="150" cy="132" rx="20" ry="1.6" fill="#d9ecf7"/>`;
+  return s;
 }
-function sign(x,y,name){
-  return `<g transform="translate(${x},${y})"><rect x="-1.5" y="-4" width="3" height="20" fill="#6b4a32"/><rect x="-26" y="-20" width="52" height="17" rx="2" fill="#c89b5c" stroke="#7a5530"/>
-    <text x="0" y="-8" text-anchor="middle" font-size="10" font-weight="700" fill="#3b2614">${name}茶園</text></g>`;
+function night(h,u){const d=darkness(h);return d?`<rect width="400" height="300" fill="#0b1530" opacity="${d}"/>`:''}
+
+/* 茶園：g = 生長進度 0~1（修剪後新芽長出 → 一心一葉 → 一心二葉） */
+function garden(t,R,st,g,h,u){
+  const r=rng(99+st);
+  let s=landscape(R,u,h)+`<path d="M0,148Q100,132 200,142T400,134L400,300L0,300Z" fill="url(#hl${u})"/>`;
+  [[18,150,1],[44,146,.8],[372,140,1.05],[350,144,.75]].forEach(p=>s+=tree(R.tree,p[0],p[1],p[2]));
+  s+=`<g transform="translate(330,146)"><rect x="-16" y="-16" width="32" height="16" fill="#8a6a4a"/><path d="M-21,-15L0,-29L21,-15Z" fill="#5a3d2b"/><rect x="-4" y="-11" width="8" height="11" fill="#3e2a1d"/></g>`;
+  const flush=mix('#4c8a3e','#b5e06a',Math.min(1,g*1.1));
+  for(let row=0;row<4;row++){
+    const w=11+row*6;
+    s+=`<path d="${rowPath(row,w*.5+3)}" stroke="#b49866" stroke-width="${3+row}" fill="none"/>`;
+    s+=`<path d="${rowPath(row,-w*.25)}" stroke="#2c5a2a" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+    if(g<.08){for(let x=-10;x<420;x+=6-row)s+=`<path d="M${x},${rowY(row,x)-w*.72}l${r()*2-1},-${2+row}" stroke="#7a5a3a" stroke-width="1"/>`}
+    const fh=w*(.15+.75*g);
+    if(g>=.08){s+=`<path d="${rowPath(row,-w*.62)}" stroke="${flush}" stroke-width="${fh}" fill="none" stroke-linecap="round" opacity=".95"/>`;
+      for(let x=-10;x<420;x+=13-row*2)s+=`<ellipse cx="${x}" cy="${rowY(row,x)-w*.62-fh*.35}" rx="${fh*.5}" ry="${fh*.32}" fill="${mix(flush,'#ffffff',.12)}"/>`}
+    if(g>.55)for(let x=-6;x<420;x+=Math.max(4,10-row*2-g*3)){const y=rowY(row,x)-w*.62-fh*.7-r()*2,k=1+row*.35;
+      s+=`<path d="M${x},${y+3*k}v-${3*k}" stroke="#8fbf4a" stroke-width="${.6*k}"/><ellipse cx="${x}" cy="${y-1*k}" rx="${.9*k}" ry="${2*k}" fill="#dcf59a"/>${g>.8?`<ellipse cx="${x+2*k}" cy="${y+1*k}" rx="${1.8*k}" ry="${1*k}" fill="#c4ea7c"/>`:''}`}
+    if(st===2)s+=`<path d="${rowPath(row,w*.32)}" stroke="#1b1b1b" stroke-width="${1+row*.3}" fill="none"/>`;
+    if(st===3)for(let k=0;k<3;k++){const x=50+k*130+row*20,y=rowY(row,x)-w;s+=`<rect x="${x-.8}" y="${y-2}" width="1.6" height="${w+4}" fill="#6b4a32"/><rect x="${x-4-row}" y="${y-10-row*2}" width="${8+row*2}" height="${8+row*2}" fill="#f2d41c" stroke="#c9a90c" stroke-width=".6"/>`}
+    if(st===4&&row>=2)s+=`<path d="${rowPath(row,-w*.55)}" stroke="url(#net${u})" stroke-width="${w*1.6}" fill="none"/>`;
+    if(st===0&&row===1){const x=180;s+=person(x-40,rowY(1,x-40)+3,.9,'#4f6d8f',{hat:false})+person(x+40,rowY(1,x+40)+3,.9,'#8f4f4f',{hat:false})+`<path d="M${x-30},${rowY(1,x-30)-16}L${x+30},${rowY(1,x+30)-16}" stroke="#d4462b" stroke-width="4" stroke-linecap="round"/>`}
+    if(st===1&&row===2)s+=person(240,rowY(2,240)+4,.95,'#3f6fb0')+`<g transform="translate(70,${rowY(3,70)-6})"><rect x="-12" y="-16" width="22" height="18" rx="4" fill="#f2efe4" stroke="#bbb"/><text x="-1" y="-5" font-size="6" fill="#3f7a3a" text-anchor="middle" font-weight="700">豆粕</text></g>`;
+    if(st===5)({0:[[90,'#3f6fb0',.75],[300,'#c4566b',.8]],2:[[190,'#6a8f3a',1]]}[row]||[]).forEach(p=>s+=person(p[0],rowY(row,p[0])+2,p[2],p[1],{basket:1}));
+  }
+  if(st===2)s+=`<rect x="58" y="196" width="2.5" height="40" fill="#555"/><g fill="#7cc4ef">${[[70,196,1],[50,198,1.2],[82,202,.9]].map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="2"><animate attributeName="cy" values="${d[1]};${d[1]+26}" dur="${d[2]}s" repeatCount="indefinite"/></circle>`).join('')}</g>`;
+  if(st===4)for(let k=0;k<30;k++)s+=`<circle cx="${r()*400}" cy="${170+r()*120}" r="${.8+r()*1.2}" fill="#fff" opacity=".9"/>`;
+  return s+night(h,u);
+}
+function room(wall,floor){return `<rect width="400" height="300" fill="${wall}"/>${Array.from({length:12},(_,i)=>`<path d="M${i*36},0V210" stroke="#000" opacity=".08"/>`).join('')}<rect y="210" width="400" height="90" fill="${floor}"/>`}
+function win(R,u,x,y,h){return `<clipPath id="wc${u}"><rect x="${x}" y="${y}" width="100" height="66"/></clipPath><g clip-path="url(#wc${u})"><g transform="translate(${x},${y}) scale(.25,.24)">${landscape(R,'w'+u,h)}${night(h,u)}</g></g>
+  <rect x="${x}" y="${y}" width="100" height="66" fill="none" stroke="#5a3d2b" stroke-width="5"/><path d="M${x+50},${y}v66M${x},${y+33}h100" stroke="#5a3d2b" stroke-width="3"/>`}
+function lamp(u,x,h){const on=darkness(h)>.1;return `<path d="M${x},0v26" stroke="#333"/><path d="M${x-12},36L${x-6},26h12l6,10Z" fill="#3a3a3a"/>${on?`<circle cx="${x}" cy="60" r="90" fill="url(#lamp${u})"/><circle cx="${x}" cy="38" r="4" fill="#fff6c8"/>`:''}`}
+function factory(t,R,st,h,u,o){
+  const r=rng(7+st);let s;
+  const indoorDark=d=>`<rect width="400" height="300" fill="#0b1530" opacity="${d*.5}"/>`;
+  if(st===6&&h<16){ // 日光萎凋
+    s=landscape(R,u,h)+`<rect y="150" width="400" height="150" fill="#cdc3ad"/><path d="M20,180L260,170L284,262L0,274Z" fill="#2a2a2a"/>`;
+    for(let k=0;k<240;k++){const x=20+r()*240,y=176+r()*90;s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.8" ry="1.4" fill="${r()<.5?'#6ea544':'#88bc52'}" transform="rotate(${(r()*180)|0} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}
+    return s+person(150,232,1.1,'#3f6fb0')+`<g transform="translate(335,270)"><path d="M-40,0V-110M40,0V-110" stroke="#a7834f" stroke-width="5"/>${[0,1,2,3].map(k=>`<ellipse cy="${-22-k*26}" rx="38" ry="6" fill="#d8b878" stroke="#a7834f"/>`).join('')}</g>`;
+  }
+  if(st===6){ // 室內萎凋＋浪菁
+    s=sky(R,u,h)+room('#8a6a4a','#5b4a3a')+win(R,u,28,34,h)+lamp(u,240,h);
+    s+=`<g transform="translate(250,270)"><path d="M-110,0V-190M110,0V-190" stroke="#a7834f" stroke-width="6"/>`;
+    for(let k=0;k<6;k++){const y=-18-k*30;s+=`<path d="M-112,${y}h224" stroke="#a7834f" stroke-width="2"/><ellipse cx="-52" cy="${y-4}" rx="50" ry="7" fill="#d8b878" stroke="#a7834f"/><ellipse cx="-52" cy="${y-5}" rx="40" ry="4" fill="${mix('#79ad4b','#6b8a3a',(h-14)/8)}"/><ellipse cx="52" cy="${y-4}" rx="50" ry="7" fill="#d8b878" stroke="#a7834f"/><ellipse cx="52" cy="${y-5}" rx="40" ry="4" fill="${mix('#79ad4b','#6b8a3a',(h-14)/8)}"/>`}
+    s+=`</g><g transform="translate(70,250)"><rect x="-40" y="-14" width="10" height="34" fill="#444"/><rect x="30" y="-14" width="10" height="34" fill="#444"/><rect x="-46" y="-56" width="92" height="44" rx="22" fill="#c9a061" stroke="#8a6532" stroke-width="2"/><path d="M-30,-56v44M-10,-56v44M10,-56v44M30,-56v44" stroke="#8a6532"/>${o.shake?`<animateTransform attributeName="transform" type="rotate" values="-4;4;-4" dur=".3s" repeatCount="indefinite" additive="sum"/>`:''}</g>`;
+    return s+indoorDark(darkness(h)*.4);
+  }
+  if(st===7){ // 炒菁
+    s=room('#7a5c40','#4f4134')+win(R,u,26,30,h)+lamp(u,200,h);
+    s+=`<g transform="translate(170,220)"><rect x="-70" y="-6" width="10" height="30" fill="#333"/><rect x="60" y="-6" width="10" height="30" fill="#333"/>
+      <rect x="-82" y="-66" width="164" height="60" rx="6" fill="#9aa3a8"/><ellipse cx="-82" cy="-36" rx="12" ry="30" fill="#7e878c"/><ellipse cx="82" cy="-36" rx="12" ry="30" fill="#b7bfc3"/><ellipse cx="82" cy="-36" rx="6" ry="17" fill="#3d3d3d"/>
+      <path d="M-70,-50h140M-70,-36h140M-70,-22h140" stroke="#828b90" stroke-width="2"/>
+      <g><animate attributeName="opacity" values="1;.6;1" dur=".4s" repeatCount="indefinite"/><path d="M-50,12Q-44,-8 -38,12Q-30,-12 -22,12Q-14,-6 -6,12Q2,-14 10,12Q18,-8 26,12Q34,-10 42,12Z" fill="#f08a24"/><path d="M-40,12Q-34,0 -28,12Q-18,-4 -10,12Q0,-2 8,12Q18,-4 26,12Z" fill="#ffd34d"/></g>
+      ${[0,1,2].map(k=>`<circle cx="${88+k*4}" cy="-36" r="7" fill="#fff" opacity=".6"><animate attributeName="cy" values="-36;-130" dur="${2+k*.6}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="${2+k*.6}s" repeatCount="indefinite"/></circle>`).join('')}</g>`;
+    return s+person(320,262,1.3,'#555',{hat:false})+indoorDark(.15);
+  }
+  if(st===8){ // 布球團揉
+    const k=o.ball==null?.5:o.ball;
+    s=room('#7a5c40','#4f4134')+win(R,u,276,26,h)+lamp(u,160,h);
+    s+=`<g transform="translate(160,262)"><rect x="-70" y="-20" width="140" height="20" fill="#666"/><rect x="-60" y="-34" width="120" height="14" rx="6" fill="#8d969b"/>
+      <path d="M-60,-120h120" stroke="#555" stroke-width="8"/><rect x="-6" y="-120" width="12" height="30" fill="#555"/>
+      <g transform="translate(0,${-34-lerp(70,40,k)/2}) scale(${lerp(1.25,.75,k)})"><ellipse rx="40" ry="34" fill="#f3efe4" stroke="#c9c2ad" stroke-width="2"/>
+      <path d="M-30,-10q30,-14 60,0M-34,8q34,-12 68,0M-20,22q20,-8 40,0" stroke="#d8d0bb" stroke-width="2" fill="none"/><path d="M-8,-34q8,-14 16,0" fill="#e6dfcc" stroke="#c9c2ad"/>
+      ${o.shake?`<animateTransform attributeName="transform" type="rotate" values="-8;8;-8" dur=".25s" repeatCount="indefinite" additive="sum"/>`:''}</g></g>`;
+    for(let q=0;q<26;q++)s+=`<circle cx="${280+r()*80}" cy="${236+r()*20}" r="${lerp(4,2,k)}" fill="#3d5a2a"/>`;
+    s+=`<rect x="270" y="252" width="100" height="10" rx="4" fill="#d8c08c"/>`;
+    return s+indoorDark(.2);
+  }
+  // 焙火包裝
+  s=room('#efe3c9','#b89a6a')+win(R,u,30,26,h);
+  for(let k=0;k<2;k++){const x=60+k*80;s+=`<g transform="translate(${x},262)"><ellipse rx="30" ry="8" fill="#2a2420"/><ellipse rx="20" ry="4" fill="#e2461e"><animate attributeName="opacity" values="1;.5;1" dur="${1.1+k*.3}s" repeatCount="indefinite"/></ellipse>
+    <path d="M-26,-4L-14,-36L-26,-72L26,-72L14,-36L26,-4Z" fill="#c9a061" stroke="#8a6532" stroke-width="2"/><path d="M-20,-18h40M-16,-36h32M-20,-56h40" stroke="#8a6532" stroke-width="1.2"/><ellipse cy="-72" rx="26" ry="5" fill="#3d5a2a" stroke="#8a6532"/></g>`}
+  s+=`<rect x="200" y="196" width="190" height="10" fill="#8a6038"/><rect x="212" y="206" width="8" height="70" fill="#6e4a2b"/><rect x="372" y="206" width="8" height="70" fill="#6e4a2b"/>
+    <g transform="translate(248,196)"><rect x="-30" y="-26" width="60" height="26" rx="4" fill="#4d5357"/><circle cx="20" cy="-12" r="3" fill="#7be07b"/><text x="-4" y="-10" font-size="7" fill="#ddd" text-anchor="middle">真空機</text></g>`;
+  for(let k=0;k<3;k++)s+=`<g transform="translate(${306+k*28},196)"><path d="M-12,0L-10,-44L10,-44L12,0Z" fill="#2e5f2c"/><path d="M-10,-44L10,-44L9,-39L-9,-39Z" fill="#c9a85a"/><rect x="-8" y="-33" width="16" height="22" fill="#f4e6c2"/><text x="0" y="-24" font-size="5.5" text-anchor="middle" fill="#2e5f2c" font-weight="700">${t.name.slice(0,2)}</text><text x="0" y="-16" font-size="5.5" text-anchor="middle" fill="#2e5f2c" font-weight="700">${t.name.slice(2)||'茶'}</text></g>`;
+  return s;
+}
+function scene(teaId,st,o={}){
+  const t=tea(teaId),R=REGION[t.region],u=++_u;
+  const h=o.h!=null?o.h:st<=4?(st===4?6:st===2?13:10):STEPS[st].clock?STEPS[st].clock[0]:10;
+  const g=o.g!=null?o.g:st<=4?span(t,st)[0]/t.days:1;
+  const body=st<=5?garden(t,R,st,g,h,u):factory(t,R,st,h,u,o);
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
 }
 
-function garden(t,R,step,u){
-  const g=[0,.32,.55,.78,.95,1][step], r=rng(99+step);
-  let s=sky(R,u)+mountains(R,u)+clouds(R);
-  if(R.lake)s+=`<ellipse cx="160" cy="117" rx="44" ry="5" fill="#7fb2d4"/><ellipse cx="150" cy="116" rx="20" ry="1.6" fill="#d9ecf7" opacity=".8"/>`;
-  s+=`<path d="M0,132Q100,116 200,126T400,118L400,240L0,240Z" fill="url(#hl${u})"/>`;
-  [[18,134,1],[44,130,.8],[372,124,1.05],[350,128,.75]].forEach(p=>s+=tree(R.tree,p[0],p[1],p[2]));
-  if(step===0)s+=hut(330,128);
-  const pickers={1:[[120,'#3f6fb0'],[290,'#c4566b']],3:[[210,'#3f6fb0']]};
-  for(let row=0;row<4;row++){
-    const w=(9+row*5);
-    s+=`<path d="${rowPath(row,w*.55+3)}" stroke="#b49866" stroke-width="${2.5+row}" fill="none" opacity=".85"/>`;
-    if(step===0){
-      s+=`<path d="${rowPath(row)}" stroke="#8a6b47" stroke-width="${4+row*2}" fill="none" stroke-linecap="round"/>`;
-      for(let k=0;k<7;k++){const x=20+k*55+r()*25,y=rowY(row,x);s+=`<path d="M${x},${y}l-4,-${6+row*2}M${x},${y}l0,-${8+row*2}M${x},${y}l4,-${6+row*2}" stroke="#6f9e3c" stroke-width="1.6"/>`}
-    }else if(step===1){
-      s+=`<path d="${rowPath(row)}" stroke="#8a6b47" stroke-width="${3+row*1.5}" fill="none"/>`;
-      for(let x=-10;x<420;x+=26-row*3){const y=rowY(row,x),k=1+row*.35;s+=`<path d="M${x},${y}v-${6*k}" stroke="#4d7a2e" stroke-width="1.4"/><ellipse cx="${x-3*k}" cy="${y-6*k}" rx="${3.5*k}" ry="${1.8*k}" fill="#7dbb4c" transform="rotate(-30 ${x-3*k} ${y-6*k})"/><ellipse cx="${x+3*k}" cy="${y-7*k}" rx="${3.5*k}" ry="${1.8*k}" fill="#8fcc5a" transform="rotate(30 ${x+3*k} ${y-7*k})"/>`}
-    }else{
-      const hw=w*g*1.6;
-      s+=`<path d="${rowPath(row,-hw*.25)}" stroke="#2f5e2c" stroke-width="${hw}" fill="none" stroke-linecap="round"/>`;
-      s+=`<path d="${rowPath(row,-hw*.55)}" stroke="#4c8a3e" stroke-width="${hw*.55}" fill="none" stroke-linecap="round"/>`;
-      for(let x=-10;x<420;x+=14-row*2){const y=rowY(row,x)-hw*.65;s+=`<ellipse cx="${x}" cy="${y}" rx="${hw*.35}" ry="${hw*.22}" fill="#5f9e48"/>`}
-      if(step===5)for(let x=-6;x<420;x+=7-row){const y=rowY(row,x)-hw*.85-r()*2;s+=`<circle cx="${x+r()*4}" cy="${y}" r="${1+row*.35}" fill="#c4ea7c"/>`}
-      if(step===3)s+=`<path d="${rowPath(row,w*.3)}" stroke="#222" stroke-width="${.8+row*.3}" fill="none"/>`;
-      if(step===4){
-        for(let k=0;k<3;k++){const x=50+k*130+row*20,y=rowY(row,x)-hw;s+=`<rect x="${x-.8}" y="${y-2}" width="1.6" height="${hw+4}" fill="#6b4a32"/><rect x="${x-4-row}" y="${y-10-row*2}" width="${8+row*2}" height="${8+row*2}" fill="#f2d41c" stroke="#c9a90c" stroke-width=".6"/>`}
-        if(row===3)s+=`<path d="${rowPath(row,-hw*.45)}" stroke="url(#net${u})" stroke-width="${hw*1.5}" fill="none" opacity=".9"/>`;
-      }
-    }
-    if(step===5)({0:[[90,'#3f6fb0',.75],[300,'#c4566b',.8]],2:[[190,'#6a8f3a',1]]}[row]||[]).forEach(p=>s+=picker(p[0],rowY(row,p[0])+2,p[2],p[1]));
-    if(step===1&&row===2)s+=picker(250,rowY(2,250)+4,.9,'#3f6fb0');
-  }
-  if(step===0)s+=sign(60,214,t.name)+`<path d="M330,226l18,-30" stroke="#6b4a32" stroke-width="3"/><path d="M344,194l12,4l-4,6Z" fill="#888"/>`;
-  if(step===2)s+=`<g transform="translate(330,226)"><rect x="-22" y="-20" width="24" height="20" rx="4" fill="#f2efe4" stroke="#bbb"/><rect x="0" y="-18" width="24" height="18" rx="4" fill="#ebe7da" stroke="#bbb"/><rect x="-14" y="-38" width="26" height="20" rx="4" fill="#f6f3ea" stroke="#bbb"/><text x="-1" y="-24" font-size="7" fill="#3f7a3a" text-anchor="middle" font-weight="700">有機肥</text></g>`;
-  if(step===3)s+=`<rect x="58" y="176" width="2.5" height="40" fill="#555"/><g fill="#7cc4ef"><circle cx="70" cy="176" r="2"><animate attributeName="cy" values="176;200" dur="1s" repeatCount="indefinite"/></circle><circle cx="50" cy="178" r="2"><animate attributeName="cy" values="178;204" dur="1.2s" repeatCount="indefinite"/></circle><circle cx="82" cy="182" r="1.6"><animate attributeName="cy" values="182;208" dur=".9s" repeatCount="indefinite"/></circle></g>`;
-  return s;
+/* ===== 畫面切換 ===== */
+function go(t){tab=t;stopRun();render()}
+function render(){
+  $('bal').textContent=fmt(S.bal);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('view').innerHTML=tab==='farm'?farmView():tab==='store'?storeView():tab==='rules'?rulesView():walletView();
+  if(tab==='farm'&&S.plot&&S.plot.bought&&!run)startRun();   // 配件已買：直接開始（中途離開回來不用再付）
 }
-function room(u,wall,floor){
-  return `<rect width="400" height="240" fill="${wall}"/>${Array.from({length:12},(_,i)=>`<path d="M${i*36},0V170" stroke="#000" opacity=".08"/>`).join('')}<rect y="170" width="400" height="70" fill="${floor}"/>`;
+
+/* ===== 茶園 ===== */
+function farmView(){
+  if(!S.plot) return `<section><div class="card"><h2>親手種一包台灣高山茶</h2>
+     <div class="hero"><div><b>🪙</b>買配件</div><div><b>👆</b>顧茶園</div><div><b>🍵</b>收成</div><div><b>💱</b>出貨或轉賣</div></div></div>
+     <div class="grid">${TEAS.map(t=>`<div class="tea" onclick="pickTea('${t.id}')"><div class="thumb">${scene(t.id,5)}</div>
+       <div class="nm">${t.name}</div><div class="rg">${t.region}${t.alt?'・'+t.alt:''}</div><div class="rg">🌱 育成 ${t.days} 天・${t.season}採收</div>
+       <div class="pr">NT$${fmt(minPrice(t))} 起</div></div>`).join('')}</div>
+     <p class="mute" style="text-align:center">茶款、規格、售價依 <a href="https://41tea.my1shop.com/" target="_blank">茶香四溢官網</a>・每包 75g 真空包裝</p></section>`;
+  const p=S.plot,t=tea(p.tea),s=STEPS[p.step],c=costs(spec(t,p.spec).p)[p.step];
+  const ph=PHASES.map((n,i)=>`<div class="${i<s.phase?'done':i===s.phase?'on':''}">${n}</div>`).join('');
+  const dots=STEPS.map((_,i)=>`<i class="${i<p.step?'done':i===p.step?'now':''}"></i>`).join('');
+  const clock=s.span?`🗓 第 ${span(t,p.step)[0]} 天`:`🕘 ${hh(s.clock[0])}`;
+  return `<section>
+    <div class="field" id="field">${scene(p.tea,p.step)}
+      <div class="chip tl">${t.name}｜${t.region}${t.alt?' '+t.alt:''}</div><div class="chip tr" id="clock">${clock}</div>
+      <div class="chip bl" id="stars">${starTxt(star(p.score).s)}</div></div>
+    <div class="phases">${ph}</div><div class="dots">${dots}</div>
+    <div class="card" id="panel" style="margin-top:8px">${p.bought?playPanel():buyPanel(t,s,c)}</div>
+  </section>`;
 }
-function windowView(t,R,u,x,y){
-  return `<g><clipPath id="wc${u}"><rect x="${x}" y="${y}" width="96" height="62"/></clipPath>
-    <g clip-path="url(#wc${u})"><g transform="translate(${x},${y}) scale(.24,.26)">${sky(R,'w'+u)}${mountains(R,u)}${clouds(R)}</g></g>
-    <rect x="${x}" y="${y}" width="96" height="62" fill="none" stroke="#5a3d2b" stroke-width="5"/><path d="M${x+48},${y}v62M${x},${y+31}h96" stroke="#5a3d2b" stroke-width="3"/></g>`;
+function buyPanel(t,s,c){
+  const p=S.plot;
+  return `<div class="task"><div class="ic">${s.ic}</div><div style="flex:1"><div class="mute">第 ${p.step+1}/10 步・${when(t,p.step)}</div><b>${s.title}</b><div class="mute">${s.say}</div></div></div>
+   <button class="btn gold wide" style="margin-top:12px" onclick="buy()">買「${s.item}」🪙${fmt(c)} → 開始</button>`;
 }
-function processing(t,R,step,u){
-  const r=rng(7+step);
-  if(step===6){ // 萎凋：室外日光萎凋＋室內浪菁竹篩
-    let s=sky(R,u)+mountains(R,u)+clouds(R)+`<rect y="132" width="400" height="108" fill="#cdc3ad"/>`;
-    s+=`<path d="M20,160L250,150L270,226L0,236Z" fill="#2a2a2a"/>`;
-    for(let k=0;k<220;k++){const a=r(),b=r(),x=20+a*230+(-20)*b+b*0, y=156+b*74;s+=`<ellipse cx="${(x+b*0).toFixed(1)}" cy="${y.toFixed(1)}" rx="2.6" ry="1.3" fill="${r()<.5?'#6ea544':'#88bc52'}" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}
-    s+=`<g transform="translate(330,232)"><path d="M-42,0V-100M42,0V-100" stroke="#a7834f" stroke-width="5"/>`;
-    for(let k=0;k<4;k++){const y=-18-k*24;s+=`<path d="M-44,${y}h88" stroke="#a7834f" stroke-width="2"/><ellipse cy="${y-3}" rx="38" ry="6" fill="#d8b878" stroke="#a7834f"/><ellipse cy="${y-4}" rx="30" ry="3.5" fill="#79ad4b"/>`}
-    s+=`</g>`+picker(150,200,1,'#3f6fb0');
-    return s;
-  }
-  if(step===7){ // 殺菁揉捻
-    let s=room(u,'#8a6a4a','#4f4134')+windowView(t,R,u,28,30);
-    s+=`<g transform="translate(150,178)"><rect x="-70" y="-6" width="10" height="26" fill="#333"/><rect x="60" y="-6" width="10" height="26" fill="#333"/>
-      <rect x="-80" y="-62" width="160" height="56" rx="6" fill="#9aa3a8"/><ellipse cx="-80" cy="-34" rx="12" ry="28" fill="#7e878c"/><ellipse cx="80" cy="-34" rx="12" ry="28" fill="#b7bfc3"/><ellipse cx="80" cy="-34" rx="6" ry="16" fill="#3d3d3d"/>
-      <path d="M-70,-48h140M-70,-34h140M-70,-20h140" stroke="#828b90" stroke-width="2"/>
-      <g><animate attributeName="opacity" values="1;.6;1" dur=".5s" repeatCount="indefinite"/><path d="M-50,10Q-44,-8 -38,10Q-30,-12 -22,10Q-14,-6 -6,10Q2,-14 10,10Q18,-8 26,10Q34,-10 42,10Z" fill="#f08a24"/><path d="M-40,10Q-34,0 -28,10Q-18,-4 -10,10Q0,-2 8,10Q18,-4 26,10Z" fill="#ffd34d"/></g>
-      ${[0,1,2].map(k=>`<circle cx="${88+k*4}" cy="-34" r="6" fill="#fff" opacity=".6"><animate attributeName="cy" values="-34;-110" dur="${2+k*.6}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="${2+k*.6}s" repeatCount="indefinite"/></circle>`).join('')}</g>`;
-    s+=`<g transform="translate(325,200)"><ellipse cy="0" rx="40" ry="10" fill="#555"/><rect x="-34" y="-34" width="68" height="34" fill="#8d969b"/><ellipse cy="-34" rx="34" ry="9" fill="#a9b1b5"/><ellipse cy="-34" rx="26" ry="6" fill="#4d7a35"/>
-      <rect x="-4" y="-80" width="8" height="46" fill="#666"/><rect x="-24" y="-52" width="48" height="8" rx="3" fill="#777"/><path d="M-40,-80h80" stroke="#666" stroke-width="5"/></g>`;
-    return s;
-  }
-  if(step===8){ // 乾燥焙火：焙籠＋炭火
-    let s=room(u,'#6e5038','#3c3028')+windowView(t,R,u,276,24);
-    for(let k=0;k<3;k++){const x=70+k*100;
-      s+=`<g transform="translate(${x},206)"><ellipse rx="34" ry="9" fill="#2a2420"/><ellipse rx="22" ry="5" fill="#e2461e"><animate attributeName="opacity" values="1;.55;1" dur="${1.1+k*.3}s" repeatCount="indefinite"/></ellipse>
-        <path d="M-30,-4L-16,-40L-30,-82L30,-82L16,-40L30,-4Z" fill="#c9a061" stroke="#8a6532" stroke-width="2"/>
-        <path d="M-24,-20h48M-18,-40h36M-24,-62h48M-8,-82l-4,78M8,-82l4,78" stroke="#8a6532" stroke-width="1.2" opacity=".8"/>
-        <ellipse cy="-82" rx="30" ry="6" fill="#5a7a3a" stroke="#8a6532"/>
-        <path d="M-10,-92q4,-8 0,-16M4,-94q4,-8 0,-16" stroke="#fff" stroke-width="1.5" fill="none" opacity=".4"><animate attributeName="opacity" values=".5;.1;.5" dur="2s" repeatCount="indefinite"/></path></g>`;}
-    return s;
-  }
-  // 包裝
-  let s=room(u,'#efe3c9','#b89a6a')+windowView(t,R,u,40,26);
-  s+=`<rect x="20" y="150" width="360" height="12" fill="#8a6038"/><rect x="34" y="162" width="10" height="70" fill="#6e4a2b"/><rect x="356" y="162" width="10" height="70" fill="#6e4a2b"/>`;
-  s+=`<ellipse cx="96" cy="146" rx="50" ry="10" fill="#d8c08c"/>`;
-  for(let k=0;k<80;k++){const a=r()*Math.PI*2,d=Math.sqrt(r());s+=`<circle cx="${(96+Math.cos(a)*40*d).toFixed(1)}" cy="${(140+Math.sin(a)*8*d-(1-d)*10).toFixed(1)}" r="2.4" fill="${r()<.5?'#2f4a23':'#405e2c'}"/>`}
-  s+=`<g transform="translate(200,150)"><rect x="-36" y="-30" width="72" height="30" rx="4" fill="#4d5357"/><rect x="-30" y="-36" width="60" height="8" rx="3" fill="#6b7378"/><circle cx="24" cy="-14" r="3" fill="#7be07b"/><text x="-6" y="-12" font-size="7" fill="#ddd" text-anchor="middle">真空機</text></g>`;
-  for(let k=0;k<3;k++)s+=`<g transform="translate(${282+k*34},150)"><path d="M-14,0L-12,-48L12,-48L14,0Z" fill="#2e5f2c"/><path d="M-12,-48L12,-48L11,-42L-11,-42Z" fill="#c9a85a"/>
-    <rect x="-9" y="-36" width="18" height="24" fill="#f4e6c2"/><text x="0" y="-26" font-size="6" text-anchor="middle" fill="#2e5f2c" font-weight="700">${t.name.slice(0,2)}</text><text x="0" y="-17" font-size="6" text-anchor="middle" fill="#2e5f2c" font-weight="700">${t.name.slice(2)||'茶'}</text></g>`;
-  return s;
-}
-function scene(teaId,step){
-  const t=tea(teaId),R=REGION[t.region],u=++_uid;
-  const body=step<=5?garden(t,R,step,u):processing(t,R,step,u);
-  return `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
+function playPanel(){
+  const s=STEPS[S.plot.step];
+  let ctl='';
+  if(s.game==='tap')ctl=`<button class="btn ghost wide" onclick="autoDo()">⚡ 交給工人自動完成（🪙${AUTO}）</button>`;
+  if(s.game==='bell')ctl=`<button class="btn wide" id="act" disabled onclick="ring()">🔔 浪菁</button>`;
+  if(s.game==='gauge')ctl=`<div class="gauge"><div class="ndl" id="ndl"></div></div><button class="btn wide" onclick="stopGauge()">🔥 停火</button>`;
+  if(s.game==='mash')ctl=`<button class="btn wide" id="act" onclick="mash()" style="font-size:22px">🌀 揉！</button>`;
+  return `<div class="task"><div class="ic">${s.ic}</div><div><b>${s.title}</b><div class="mute">${s.say}</div></div></div><div class="tbar"><b id="tbar"></b></div>${ctl}`;
 }
 function pickTea(id){
   const t=tea(id);
-  sheet(`<h2>種「${t.name}」？</h2><p class="mute">${t.region}｜${t.alt}｜${t.note}</p>
-   ${STAGES.map((s,i)=>`<div class="row"><span>${i+1}. ${s.ic} ${s.title}・${s.item}</span><b>🪙${fmt(cost(t,s))}</b></div>`).join('')}
-   <div class="row"><b>配件總計</b><b class="big">🪙${fmt(STAGES.reduce((a,s)=>a+cost(t,s),0))}</b></div>
-   <p class="mute">完成可得「${t.name}」一包，可申請出貨，或依品質轉賣（參考價 ${fmt(t.price)} × 0.7～1.15，扣手續費 5%）。</p>
-   <button class="btn" style="width:100%" onclick="startPlot('${id}')">開始種茶</button>`);
+  sheet(`<div class="thumb">${scene(id,5)}</div><h2>${t.full}</h2><div class="mute">${t.region}${t.alt?'・海拔 '+t.alt:''}・${t.note}</div>
+   <div class="mute">🌱 育成 ${t.days} 天（海拔越高長得越慢）・${t.season}採收｜<a href="${t.url}" target="_blank">官網商品頁 ↗</a></div>
+   <h3 style="margin-top:12px">選規格（官網售價）</h3>
+   ${t.specs.map((x,i)=>`<div class="opt ${i?'':'sel'}" onclick="selSpec(this,${i})"><span>${x.n}</span><span>${x.o?`<s class="mute">NT$${fmt(x.o)}</s> `:''}<b class="big" style="font-size:18px">NT$${fmt(x.p)}</b></span></div>`).join('')}
+   <p class="mute">10 步配件加起來剛好等於官網售價。種出特等茶，轉賣可拿回 105%。</p>
+   <button class="btn wide" onclick="startPlot('${id}')">開始種「${t.name}」</button>`);
+  window._spec=0;
 }
-function startPlot(id){S.plot={tea:id,step:0,bought:false,q:1,spent:0};save();closeSheet();render()}
+function selSpec(el,i){window._spec=i;el.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel')}
+function startPlot(id){S.plot={tea:id,spec:window._spec||0,step:0,bought:false,score:100,spent:0};save();closeSheet();render()}
 function buy(){
-  const p=S.plot,t=tea(p.tea),s=STAGES[p.step],c=cost(t,s);
+  const p=S.plot,t=tea(p.tea),s=STEPS[p.step],c=costs(spec(t,p.spec).p)[p.step];
   if(S.bal<c){toast(`茶幣不足，還差 ${fmt(c-S.bal)}`);openTopup(c-S.bal);return}
-  S.bal-=c;p.spent+=c;p.bought=true;log(`購買 ${s.item}（${t.name}）`,-c);save();toast(`已購買 ${s.item}`);render();
+  S.bal-=c;p.spent+=c;p.bought=true;log(`買 ${s.item}（${t.name}）`,-c);save();render();
 }
-function nextStage(){
-  const p=S.plot;stopRun();p.step++;p.bought=false;save();
-  toast(`完成「${STAGES[p.step-1].title}」！`);render();
-}
+function lose(n,x,y){const p=S.plot;p.score=Math.max(20,p.score-n);$('stars')&&($('stars').textContent=starTxt(star(p.score).s));if(x!=null)floatTxt('−'+n,x,y,'#ff6b4a')}
+function floatTxt(txt,x,y,col){const f=$('field');if(!f)return;const e=document.createElement('div');e.className='float';e.textContent=txt;e.style.left=x+'%';e.style.top=y+'%';e.style.color=col;f.appendChild(e);setTimeout(()=>e.remove(),800)}
+function done(msg){stopRun();const p=S.plot;p.step++;p.bought=false;save();toast(msg||`完成「${STEPS[p.step-1].title}」`);
+  if(p.step>=STEPS.length)return finish();render()}
 
-/* ===== 小遊戲：照顧茶園／採茶／火候 ===== */
-function stopRun(){if(run){clearInterval(run.iv);cancelAnimationFrame(run.raf);run=null}}
+/* ===== 小遊戲引擎 ===== */
+function stopRun(){if(run){clearInterval(run.iv);cancelAnimationFrame(run.raf);clearTimeout(run.to);run=null}}
+function paint(o){const f=$('field');if(!f)return;const old=f.querySelector('svg');const tmp=document.createElement('div');tmp.innerHTML=scene(S.plot.tea,S.plot.step,o);old.replaceWith(tmp.firstChild)}
+function setClock(txt){$('clock')&&($('clock').textContent=txt)}
 function startRun(){
-  stopRun();const p=S.plot,s=STAGES[p.step];
-  if(s.type==='grow'||s.type==='pick'){
-    const dur=s.type==='pick'?7000:6000, t0=Date.now(), f=$('field');
-    let spawned=0,hit=0;
-    run={iv:setInterval(()=>{
-      const k=(Date.now()-t0)/dur; $('tbar').style.width=Math.min(k,1)*100+'%';
-      if(Math.random()<(s.type==='pick'?.5:.28)&&k<.92){
-        spawned++;const e=document.createElement('div');e.className='ev';e.textContent=s.ev;
-        e.style.left=(8+Math.random()*80)+'%';e.style.top=(40+Math.random()*42)+'%';
-        e.onclick=()=>{hit++;e.remove()};f.appendChild(e);
-        setTimeout(()=>e.isConnected&&e.remove(),s.type==='pick'?1100:1500);
-      }
-      if(k>=1){
-        const miss=spawned-hit;
-        if(s.type==='pick'){const r=spawned?hit/spawned:1;p.q=Math.max(RULE.qMin,p.q-(1-r)*RULE.pickMax);toast(`採收 ${hit}/${spawned} 片嫩葉`)}
-        else p.q=Math.max(RULE.qMin,p.q-miss*RULE.growMiss);
-        nextStage();
-      }
-    },250)};
+  stopRun();const p=S.plot,t=tea(p.tea),s=STEPS[p.step];
+  const dur={tap:6500,pick:8000,bell:9000,mash:6000,gauge:0}[s.game];
+  const t0=Date.now();run={};
+  const k=()=>Math.min(1,(Date.now()-t0)/dur);
+  const bar=v=>$('tbar')&&($('tbar').style.width=v*100+'%');
+  const spawn=(emo,good,life)=>{const f=$('field');if(!f)return;const e=document.createElement('div');e.className='ev';e.textContent=emo;
+    const x=8+Math.random()*84,y=46+Math.random()*44;e.style.left=x+'%';e.style.top=y+'%';e._x=x;e._y=y;e._good=good;
+    e.onclick=()=>{if(e._hit)return;e._hit=1;e.classList.add('gone');setTimeout(()=>e.remove(),250);
+      if(s.game==='pick'){if(good){floatTxt('+1',x,y,'#9be15d');run.got++}else lose(LOSS.bad,x,y)}else floatTxt('✓',x,y,'#fff')};
+    f.appendChild(e);setTimeout(()=>{if(!e._hit&&e.isConnected){e.remove();if(good)lose(LOSS.miss,x,y)}},life)};
+  if(s.game==='tap'){
+    const [d0,d1]=span(t,p.step);let lastDay=-1;
+    run.iv=setInterval(()=>{const v=k();bar(v);const day=Math.round(lerp(d0,d1,v));
+      if(day!==lastDay){lastDay=day;setClock(`🗓 第 ${day} 天`);if(day%3===0||v>=1)paint({g:day/t.days})}
+      if(v<.9&&Math.random()<.3)spawn(s.ev,true,1500);
+      if(v>=1)done(`完成「${s.title}」・第 ${d1} 天`)},250);
   }
-  if(s.type==='gauge'){
-    let x=0,d=1;const spd=.9+p.step*.12;
+  if(s.game==='pick'){
+    run.got=0;
+    run.iv=setInterval(()=>{const v=k();bar(v);setClock('🕘 '+hh(lerp(9,14,v)));
+      if(v<.92&&Math.random()<.55){const ok=Math.random()<.72;spawn(ok?'🌱':'🍂',ok,1100)}
+      if(v>=1)done(`採了 ${run.got} 把一心二葉`)},250);
+  }
+  if(s.game==='bell'){
+    const rings=[.22,.52,.82];let ri=0;run.win=0;
+    run.iv=setInterval(()=>{const v=k();bar(v);const h=lerp(14,22,v);run.h=h;setClock('🕘 '+hh(h));
+      if(Math.abs(h-Math.round(h))<.07)paint({h,shake:run.win>0});
+      if(ri<rings.length&&v>=rings[ri]){ri++;run.win=Date.now()+1400;const b=$('act');b.disabled=false;b.textContent='🔔 鈴響了！浪菁！';floatTxt('🔔',50,40,'#fff');
+        run.to=setTimeout(()=>{if(run&&run.win){run.win=0;lose(LOSS.bell,50,40);toast('慢了一步，茶菁悶到了');const b=$('act');if(b){b.disabled=true;b.textContent='🔔 浪菁'}}},1400)}
+      if(v>=1)done('萎凋完成，茶菁飄出花香')},150);
+  }
+  if(s.game==='gauge'){
+    let x=0,d=1;const spd=p.step===7?1.4:1.8;
+    paint({h:s.clock[0]});
     const tick=()=>{x+=d*spd;if(x>=100||x<=0)d=-d;const n=$('ndl');if(n)n.style.left=`calc(${x}% - 2px)`;run.x=x;run.raf=requestAnimationFrame(tick)};
-    run={x:0,raf:0,iv:0};run.raf=requestAnimationFrame(tick);
+    run.raf=requestAnimationFrame(tick);
+  }
+  if(s.game==='mash'){
+    run.taps=0;run.need=28;
+    run.iv=setInterval(()=>{const v=k();bar(v);setClock('🕘 '+hh(lerp(0,5,v)));
+      if(v>=1){const r=Math.min(1,run.taps/run.need);if(r<1)lose(Math.round((1-r)*LOSS.mash));done(r>=1?'揉成漂亮的球形！':'球揉得有點鬆')}},200);
   }
 }
+function ring(){if(!run||!run.win)return;run.win=0;clearTimeout(run.to);floatTxt('完美浪菁！',50,40,'#fff');const b=$('act');b.disabled=true;b.textContent='🔔 浪菁';paint({h:run.h,shake:1})}
+function mash(){if(!run)return;run.taps++;const r=Math.min(1,run.taps/run.need);paint({ball:r,shake:1,h:0});const b=$('act');b.textContent=r>=1?'✨ 揉好了！':`🌀 揉！ ${Math.round(r*100)}%`}
 function stopGauge(){
-  if(!run)return;const off=Math.abs(run.x-50);const p=S.plot;
-  const loss=off<=RULE.gaugeSafe?0:Math.min(RULE.gaugeMax,(off-RULE.gaugeSafe)/40*RULE.gaugeMax);p.q=Math.max(RULE.qMin,p.q-loss);
-  toast(off<=RULE.gaugeSafe?'完美火候！':off<=25?'還不錯':'火候偏差，品質下降');nextStage();
+  if(!run)return;const off=Math.abs(run.x-50);
+  const loss=off<=8?0:Math.round(Math.min(LOSS.gauge,(off-8)/42*LOSS.gauge));
+  if(loss)lose(loss,50,40);
+  done(off<=8?'完美火候！':off<=22?'火候還不錯':'火候偏了一點');
 }
-function speed(){
-  if(S.bal<SPEEDUP){toast('茶幣不足');openTopup(SPEEDUP-S.bal);return}
-  S.bal-=SPEEDUP;log(`加速「${STAGES[S.plot.step].title}」`,-SPEEDUP);nextStage();
-}
+function autoDo(){if(S.bal<AUTO){toast('茶幣不足');openTopup(AUTO-S.bal);return}
+  S.bal-=AUTO;log(`工人代做「${STEPS[S.plot.step].title}」`,-AUTO);done(`工人幫你完成「${STEPS[S.plot.step].title}」`)}
 function finish(){
-  const p=S.plot,t=tea(p.tea);
-  const pack={id:S.seq++,tea:p.tea,q:p.q,spent:p.spent,t:Date.now()};
-  S.packs.unshift(pack);S.plot=null;log(`收成 ${t.name} 一包（${grade(p.q)}）`,0);save();
-  sheet(`<div style="text-align:center"><div style="font-size:60px">🍵</div><h2>恭喜！你種出了「${t.name}」一包</h2>
-    <p>品質 ${Math.round(pack.q*100)}%・<span class="grade">${grade(pack.q)}</span></p>
-    <p class="mute">總花費 🪙${fmt(pack.spent)}｜目前轉賣價 🪙${fmt(resale(pack)*(1-FEE))}（已扣手續費）</p>
-    <button class="btn" style="width:100%" onclick="closeSheet();go('store')">去倉庫看看</button></div>`);
+  const p=S.plot,t=tea(p.tea),sp=spec(t,p.spec),st=star(p.score);
+  const pack={id:S.seq++,tea:p.tea,spec:p.spec,score:p.score,spent:p.spent,t:Date.now()};
+  S.packs.unshift(pack);S.plot=null;log(`收成 ${t.name} ${sp.n}（${st.name}）`,0);save();render();
+  sheet(`<div style="text-align:center"><div class="thumb">${scene(t.id,9)}</div><h2>🎉 你種出了「${t.name}」</h2>
+    <div class="stars" style="font-size:30px">${starTxt(st.s)}</div><p><b>${st.name}</b>・${sp.n}</p>
+    <p class="mute">花費 🪙${fmt(pack.spent)}｜轉賣可拿 🪙${fmt(resale(pack))}</p>
+    <button class="btn wide" onclick="closeSheet();go('store')">去倉庫：出貨或轉賣</button></div>`);
 }
 
 /* ===== 倉庫 ===== */
 function storeView(){
-  if(!S.packs.length) return `<section><div class="card" style="text-align:center"><div style="font-size:48px">📦</div><p>倉庫還是空的</p><button class="btn" onclick="go('farm')">去種茶</button></div></section>`;
-  return `<section>${S.packs.map(p=>{const t=tea(p.tea),r=resale(p),net=Math.round(r*(1-FEE));
+  if(!S.packs.length)return `<section><div class="card" style="text-align:center"><div style="font-size:48px">📦</div><p>倉庫還是空的</p><button class="btn" onclick="go('farm')">去種茶</button></div></section>`;
+  return `<section>${S.packs.map(p=>{const t=tea(p.tea),st=star(p.score),r=resale(p),d=r-p.spent;
     return `<div class="card"><div class="pack"><div class="bag">${t.name}</div><div style="flex:1">
-      <b>${t.name}</b> <span class="mute">${t.region}・#${String(p.id).padStart(4,'0')}</span><br>
-      品質 ${Math.round(p.q*100)}%・<span class="grade">${grade(p.q)}</span><br>
-      <span class="mute">成本 🪙${fmt(p.spent)}｜轉賣實拿 🪙${fmt(net)}（${net>=p.spent?'賺':'虧'} ${fmt(Math.abs(net-p.spent))}）</span></div></div>
-      <div style="display:flex;gap:8px;margin-top:10px">
-        <button class="btn ghost" style="flex:1" onclick="shipForm(${p.id})">🚚 申請出貨</button>
-        <button class="btn gold" style="flex:1" onclick="sell(${p.id})">💱 轉賣 🪙${fmt(net)}</button></div></div>`}).join('')}</section>`;
+      <b>${t.name}</b> <span class="mute">${spec(t,p.spec).n}</span><br><span class="stars">${starTxt(st.s)}</span> <b>${st.name}</b><br>
+      <span class="mute">成本 🪙${fmt(p.spent)}｜轉賣 🪙${fmt(r)}（<b style="color:${d>=0?'var(--leaf)':'var(--warn)'}">${d>=0?'賺':'虧'} ${fmt(Math.abs(d))}</b>）</span></div></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" onclick="shipForm(${p.id})">🚚 寄給我</button>
+      <button class="btn gold" style="flex:1" onclick="sell(${p.id})">💱 轉賣 🪙${fmt(r)}</button></div></div>`}).join('')}</section>`;
 }
-function sell(id){
-  const p=S.packs.find(x=>x.id===id),t=tea(p.tea),r=resale(p),fee=Math.round(r*FEE);
-  sheet(`<h2>轉賣「${t.name}」</h2>
-   <div class="row"><span>市場收購價（${grade(p.q)}）</span><b>🪙${fmt(r)}</b></div>
-   <div class="row"><span>平台手續費 5%</span><b>−🪙${fmt(fee)}</b></div>
-   <div class="row"><span>實拿</span><b class="big">🪙${fmt(r-fee)}</b></div>
-   <button class="btn gold" style="width:100%;margin-top:10px" onclick="doSell(${id})">確認轉賣</button>`);
-}
-function doSell(id){
-  const i=S.packs.findIndex(x=>x.id===id),p=S.packs[i],net=Math.round(resale(p)*(1-FEE));
-  S.packs.splice(i,1);S.bal+=net;log(`轉賣 ${tea(p.tea).name}（${grade(p.q)}）`,net);save();closeSheet();toast(`入帳 🪙${fmt(net)}`);render();
-}
-function shipForm(id){
-  const t=tea(S.packs.find(x=>x.id===id).tea);
-  sheet(`<h2>申請出貨：${t.name} 一包</h2><p class="mute">示範版不會送出資料，也不會儲存你填的內容。</p>
+function sell(id){const p=S.packs.find(x=>x.id===id),t=tea(p.tea),st=star(p.score);
+  sheet(`<h2>轉賣「${t.name}」</h2><div class="row"><span>官網售價</span><b>NT$${fmt(spec(t,p.spec).p)}</b></div>
+   <div class="row"><span>等級 <span class="stars">${starTxt(st.s)}</span> ${st.name}</span><b>× ${Math.round(st.rate*100)}%</b></div>
+   <div class="row"><span>你拿到</span><b class="big">🪙${fmt(resale(p))}</b></div><button class="btn gold wide" style="margin-top:10px" onclick="doSell(${id})">確認轉賣</button>`)}
+function doSell(id){const i=S.packs.findIndex(x=>x.id===id),p=S.packs[i],v=resale(p);S.packs.splice(i,1);S.bal+=v;log(`轉賣 ${tea(p.tea).name}（${star(p.score).name}）`,v);save();closeSheet();toast(`入帳 🪙${fmt(v)}`);render()}
+function shipForm(id){const p=S.packs.find(x=>x.id===id),t=tea(p.tea);
+  sheet(`<h2>寄出「${t.name}」${spec(t,p.spec).n}</h2><p class="mute">示範版不會送出，也不會儲存你填的資料。</p>
    <label>收件人</label><input id="sn"><label>手機</label><input id="sp" inputmode="tel"><label>地址</label><input id="sa">
-   <button class="btn" style="width:100%" onclick="doShip(${id})">確認出貨</button>`);
-}
-function doShip(id){
-  if(!$('sn').value||!$('sp').value||!$('sa').value){toast('請填完整收件資料');return}
-  const i=S.packs.findIndex(x=>x.id===id),p=S.packs.splice(i,1)[0];
-  log(`申請出貨 ${tea(p.tea).name} 一包`,0);save();closeSheet();toast('已送出出貨申請（示範）');render();
-}
+   <button class="btn wide" onclick="doShip(${id})">確認寄出</button>`)}
+function doShip(id){if(!$('sn').value||!$('sp').value||!$('sa').value){toast('請填完整收件資料');return}
+  const i=S.packs.findIndex(x=>x.id===id),p=S.packs.splice(i,1)[0];log(`寄出 ${tea(p.tea).name}`,0);save();closeSheet();toast('已安排出貨（示範）');render()}
 
 /* ===== 錢包 ===== */
 function walletView(){
-  return `<section><div class="card" style="text-align:center"><div class="mute">茶幣餘額（1 茶幣 = NT$1）</div>
-    <div class="big" style="font-size:36px">🪙 ${fmt(S.bal)}</div>
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn gold" style="flex:1" onclick="openTopup()">儲值</button>
-    <button class="btn ghost" style="flex:1" onclick="withdraw()">提領現金</button></div></div>
+  return `<section><div class="card" style="text-align:center"><div class="mute">茶幣餘額（1 茶幣 = NT$1）</div><div class="big" style="font-size:38px">🪙 ${fmt(S.bal)}</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn gold" style="flex:1" onclick="openTopup()">儲值</button><button class="btn ghost" style="flex:1" onclick="withdraw()">提領現金</button></div></div>
     <div class="card"><h2>交易紀錄</h2>${S.log.length?S.log.map(l=>`<div class="row"><span>${l.txt}<br><span class="mute">${new Date(l.t).toLocaleString('zh-TW')}</span></span>
     <b style="color:${l.amt>0?'var(--leaf)':l.amt<0?'var(--warn)':'var(--mute)'}">${l.amt?(l.amt>0?'+':'')+fmt(l.amt):'—'}</b></div>`).join(''):'<p class="mute">還沒有紀錄</p>'}</div>
     <p class="mute" style="text-align:center"><a href="#" onclick="resetAll();return false">重設遊戲</a></p></section>`;
 }
 let topSel=0;
-function openTopup(need){
-  topSel=TOPUP.find(v=>v>=(need||0))||TOPUP[TOPUP.length-1];
-  const draw=()=>sheet(`<h2>儲值茶幣</h2>${need?`<p class="mute">還差 🪙${fmt(need)}</p>`:''}
-    <div class="pk">${TOPUP.map(v=>`<button class="${v===topSel?'sel':''}" onclick="topSel=${v};window._draw()"><b>🪙${fmt(v)}</b>NT$${fmt(v)}</button>`).join('')}</div>
-    <button class="btn gold" style="width:100%" onclick="doTopup()">確認儲值 NT$${fmt(topSel)}（模擬）</button>`);
-  window._draw=draw;draw();
-}
-function doTopup(){S.bal+=topSel;log(`儲值 NT$${fmt(topSel)}`,topSel);save();closeSheet();toast(`儲值成功 +🪙${fmt(topSel)}`);render()}
-function withdraw(){
-  if(S.bal<MIN_WITHDRAW){toast(`滿 🪙${MIN_WITHDRAW} 才能提領`);return}
-  sheet(`<h2>提領現金</h2><p class="mute">可提領 🪙${fmt(S.bal)}，最低 ${MIN_WITHDRAW}。示範版不會真的匯款。</p>
-   <label>提領金額</label><input id="wa" type="number" inputmode="numeric" value="${S.bal}">
-   <label>銀行帳號（示範，不會儲存）</label><input id="wb" inputmode="numeric">
-   <button class="btn" style="width:100%" onclick="doWithdraw()">確認提領</button>`);
-}
-function doWithdraw(){
-  const a=Math.floor(+$('wa').value);
-  if(!(a>=MIN_WITHDRAW&&a<=S.bal)){toast('金額不正確');return}
-  if(!$('wb').value){toast('請填銀行帳號');return}
-  S.bal-=a;log(`提領現金 NT$${fmt(a)}`,-a);save();closeSheet();toast('提領申請已送出（示範）');render();
-}
+function openTopup(need){topSel=TOPUP.find(v=>v>=(need||0))||TOPUP[TOPUP.length-1];
+  const draw=()=>sheet(`<h2>儲值茶幣</h2>${need?`<p class="mute">還差 🪙${fmt(need)}</p>`:''}<div class="pk">${TOPUP.map(v=>`<button class="${v===topSel?'sel':''}" onclick="topSel=${v};window._draw()"><b>🪙${fmt(v)}</b>NT$${fmt(v)}</button>`).join('')}</div>
+    <button class="btn gold wide" onclick="doTopup()">儲值 NT$${fmt(topSel)}（模擬）</button>`);window._draw=draw;draw()}
+function doTopup(){S.bal+=topSel;log(`儲值 NT$${fmt(topSel)}`,topSel);save();closeSheet();toast(`+🪙${fmt(topSel)}`);render()}
+function withdraw(){if(S.bal<MIN_WITHDRAW){toast(`滿 🪙${MIN_WITHDRAW} 才能提領`);return}
+  sheet(`<h2>提領現金</h2><p class="mute">可提領 🪙${fmt(S.bal)}。示範版不會真的匯款。</p><label>金額</label><input id="wa" type="number" inputmode="numeric" value="${S.bal}">
+   <label>銀行帳號（示範，不會儲存）</label><input id="wb" inputmode="numeric"><button class="btn wide" onclick="doWithdraw()">確認提領</button>`)}
+function doWithdraw(){const a=Math.floor(+$('wa').value);if(!(a>=MIN_WITHDRAW&&a<=S.bal)){toast('金額不正確');return}if(!$('wb').value){toast('請填銀行帳號');return}
+  S.bal-=a;log(`提領 NT$${fmt(a)}`,-a);save();closeSheet();toast('提領申請已送出（示範）');render()}
 function resetAll(){if(confirm('確定清除所有進度？')){localStorage.removeItem(KEY);S={bal:0,plot:null,packs:[],log:[],seq:1};go('farm');intro(0)}}
+
+/* ===== 玩法 ===== */
+function rulesView(){
+  const ex=tea('red'),sp=spec(ex,0),cs=costs(sp.p);
+  return `<section>
+  <div class="card"><h2>🍵 三句話玩懂</h2>
+    <div class="row"><span>① 選茶、選規格</span><span class="mute">價格跟官網一樣</span></div>
+    <div class="row"><span>② 10 步，每步先買配件再照顧</span><span class="mute">配件加總＝官網價</span></div>
+    <div class="row"><span>③ 收成：寄給自己，或轉賣換茶幣</span><span class="mute">種得好轉賣還能賺</span></div></div>
+
+  <div class="card"><h2>⏳ 茶園時間軸</h2><div class="mute">以「${ex.name}」${sp.n} NT$${fmt(sp.p)} 為例（育成 ${ex.days} 天）</div>
+    ${STEPS.map((s,i)=>`${i===0||STEPS[i-1].phase!==s.phase?`<h3 style="margin-top:10px">${PHASES[s.phase]}</h3>`:''}<div class="tl-item"><div class="t">${when(ex,i)}</div><div style="flex:1">${s.ic} <b>${s.title}</b><br><span class="mute">${s.say}</span></div><div class="mute">🪙${fmt(cs[i])}</div></div>`).join('')}
+    <p class="mute">海拔越高，茶長得越慢：杉林溪 45 天、梨山 55 天、華崗 60 天、大禹嶺 70 天。</p></div>
+
+  <div class="card"><h2>⭐ 星等＝品質＝轉賣價</h2><div class="mute">從 5 顆星開始，失誤會掉星</div>
+    ${STARS.map(x=>`<div class="row"><span class="stars">${starTxt(x.s)}</span><span>${x.name}</span><b>官網價 × ${Math.round(x.rate*100)}%</b></div>`).join('')}
+    <p class="mute">會掉星的情況：雜草、蝸牛、太陽、葉蟬、霜沒點到；採到 🍂 老葉；浪菁慢了；火候偏了；團揉沒揉完。<br>不想玩小遊戲？育成期每步可付 🪙${AUTO} 交給工人，不掉星。</p></div>
+
+  <div class="card"><h2>💰 錢包</h2>
+    <div class="row"><span>儲值</span><span>${TOPUP.map(v=>'NT$'+fmt(v)).join('／')}</span></div>
+    <div class="row"><span>提領</span><span>滿 🪙${MIN_WITHDRAW}</span></div>
+    <div class="row"><span>匯率</span><span>1 茶幣 = NT$1</span></div></div>
+
+  <div class="card"><p class="mute">・示範版：儲值、出貨、提領都是模擬的。<br>・進度存在這支手機的瀏覽器。<br>・一次種一塊茶園，收成後才能種下一款。<br>・茶款、規格、售價以茶香四溢官網為準。</p>
+    <button class="btn ghost wide" onclick="intro(0)">重看新手導覽</button></div></section>`;
+}
+const INTRO=[['🏔️','親手種一包高山茶','杉林溪、福壽梨山、華崗、大禹嶺，選一座山頭開始。'],['🪙','每一步先買配件','10 步配件加起來，就是官網的售價。'],['👆','點一點顧茶園','點掉害蟲、只採一心二葉、抓準火候，星星越多茶越好。'],['🍵','寄給自己或轉賣','特等茶轉賣能拿回 105%，也能提領現金。']];
+function intro(i){const [ic,ti,tx]=INTRO[i],last=i===INTRO.length-1;
+  sheet(`<div style="text-align:center;padding:6px 4px"><div style="font-size:64px">${ic}</div><h2>${ti}</h2><p>${tx}</p>
+    <div style="display:flex;justify-content:center;gap:6px;margin:12px 0">${INTRO.map((_,k)=>`<i style="width:8px;height:8px;border-radius:4px;background:${k===i?'var(--leaf)':'var(--line)'}"></i>`).join('')}</div>
+    <button class="btn wide" onclick="${last?"S.seenIntro=1;save();closeSheet()":`intro(${i+1})`}">${last?'開始種茶':'下一步'}</button>
+    ${last?'':`<p><a href="#" onclick="S.seenIntro=1;save();closeSheet();return false" class="mute">略過</a></p>`}</div>`)}
 
 function sheet(h){$('sheet').innerHTML=h;$('mask').classList.add('on')}
 function closeSheet(){$('mask').classList.remove('on')}
-/* ===== 遊戲規則（數字一律讀上方設定，改參數規則就會跟著變）===== */
-const RULE = {
-  growMiss:.025,   // 照顧關卡：每漏掉一個事件扣的品質
-  pickMax:.15,     // 採茶關卡：全部沒採到最多扣的品質
-  gaugeSafe:10,    // 火候關卡：離中心 ±10 以內不扣分
-  gaugeMax:.12,    // 火候關卡：最多扣的品質
-  qMin:.3,         // 品質下限
-};
-const pct=v=>Math.round(v*1000)/10+'%';
-function rulesView(){
-  const ex=TEAS.find(t=>t.id==='red')||TEAS[0];
-  const q=[1,.9,.75,.6,.3];
-  const net=(t,qq)=>Math.round(t.price*(.7+.45*qq)*(1-FEE));
-  const allCost=t=>STAGES.reduce((a,s)=>a+cost(t,s),0);
-  const breakeven=((.9/(1-FEE))-.7)/.45;
-  return `<section>
-  <div class="card"><h2>🎯 遊戲目標</h2>
-    <p>從租一塊高山茶園開始，親手完成 <b>${STAGES.length} 道工序</b>，最後收成<b>茶葉一包</b>。收成的茶可以<b>申請出貨</b>寄到家，或依品質<b>轉賣</b>換回茶幣，茶幣滿 ${MIN_WITHDRAW} 可以<b>提領現金</b>。</p></div>
-
-  <div class="card"><h2>🔁 遊戲流程</h2>
-    <div class="row"><span>① 儲值茶幣</span><span class="mute">1 茶幣 = NT$1</span></div>
-    <div class="row"><span>② 選一款茶</span><span class="mute">${TEAS.length} 款，茶區、價格不同</span></div>
-    <div class="row"><span>③ 每關先買配件</span><span class="mute">買了才能進行該工序</span></div>
-    <div class="row"><span>④ 完成小遊戲</span><span class="mute">表現決定品質</span></div>
-    <div class="row"><span>⑤ 收成一包茶</span><span class="mute">放進倉庫</span></div>
-    <div class="row"><span>⑥ 出貨或轉賣</span><span class="mute">轉賣得茶幣，可提領</span></div></div>
-
-  <div class="card"><h2>🍵 茶款與成本</h2>
-    <div class="mute">配件總計固定是成品參考價的 90%。</div>
-    ${TEAS.map(t=>`<div class="row"><span><b>${t.name}</b> <span class="mute">${t.region}</span></span><span>配件 🪙${fmt(allCost(t))}｜參考價 ${fmt(t.price)}</span></div>`).join('')}</div>
-
-  <div class="card"><h2>🧰 十道工序</h2>
-    <div class="mute">以「${ex.name}」為例的配件價格（其他茶款照比例）</div>
-    ${STAGES.map((s,i)=>`<div class="row"><span>${i+1}. ${s.ic} ${s.title}<br><span class="mute">${s.item}・${{grow:'照顧小遊戲',pick:'採茶小遊戲',gauge:'火候小遊戲',pack:'直接完成'}[s.type]}</span></span><b>🪙${fmt(cost(ex,s))}<span class="mute">（${Math.round(s.pct*100)}%）</span></b></div>`).join('')}</div>
-
-  <div class="card"><h2>🎮 小遊戲與品質</h2>
-    <p>每包茶從品質 <b>100%</b> 開始，最低不會低於 <b>${pct(RULE.qMin)}</b>。</p>
-    <div class="row"><span><b>照顧</b>（租地、種苗、施肥、灌溉、防蟲）<br><span class="mute">畫面會冒出雜草、土石、太陽、害蟲，點掉它</span></span><span>漏一個 −${pct(RULE.growMiss)}</span></div>
-    <div class="row"><span><b>採茶</b><br><span class="mute">點冒出來的嫩葉</span></span><span>依漏採比例，最多 −${pct(RULE.pickMax)}</span></div>
-    <div class="row"><span><b>火候</b>（萎凋、殺菁、乾燥）<br><span class="mute">指針在綠區時按「停」，關卡越後面指針越快</span></span><span>綠區不扣，偏越多扣越多，最多 −${pct(RULE.gaugeMax)}</span></div>
-    <div class="row"><span><b>⚡ 加速</b><br><span class="mute">照顧和採茶關卡可付費直接完成</span></span><span>🪙${SPEEDUP}，該關不扣品質</span></div></div>
-
-  <div class="card"><h2>🏅 品質等級</h2>
-    <div class="row"><span>特等</span><span>品質 90% 以上</span></div>
-    <div class="row"><span>頭等</span><span>75%～89%</span></div>
-    <div class="row"><span>貳等</span><span>60%～74%</span></div>
-    <div class="row"><span>參等</span><span>60% 以下</span></div></div>
-
-  <div class="card"><h2>💱 轉賣規則</h2>
-    <p>收購價 = 參考價 ×（0.7 + 0.45 × 品質），再扣平台手續費 ${Math.round(FEE*100)}%。品質約 <b>${Math.round(breakeven*100)}%</b> 以上就能回本。</p>
-    <div class="mute">以「${ex.name}」為例（成本 🪙${fmt(allCost(ex))}）</div>
-    ${q.map(v=>{const n=net(ex,v),d=n-allCost(ex);return `<div class="row"><span>品質 ${Math.round(v*100)}%（${grade(v)}）</span><span>實拿 🪙${fmt(n)}　<b style="color:${d>=0?'var(--leaf)':'var(--warn)'}">${d>=0?'+':''}${fmt(d)}</b></span></div>`}).join('')}</div>
-
-  <div class="card"><h2>🚚 出貨</h2><p>在倉庫按「申請出貨」，填收件人、手機、地址，就會把這包茶寄出。出貨後就不能再轉賣。</p></div>
-
-  <div class="card"><h2>💰 儲值與提領</h2>
-    <div class="row"><span>儲值方案</span><span>${TOPUP.map(v=>'NT$'+fmt(v)).join('／')}</span></div>
-    <div class="row"><span>提領門檻</span><span>🪙${MIN_WITHDRAW} 起</span></div>
-    <div class="row"><span>匯率</span><span>1 茶幣 = NT$1</span></div></div>
-
-  <div class="card"><h2>⚠️ 注意事項</h2>
-    <p class="mute">・目前是示範版：儲值、出貨、提領都是模擬的，不會實際扣款、寄送或匯款。<br>
-    ・進度存在這支手機的瀏覽器裡，清除瀏覽資料或換手機進度會不見。<br>
-    ・同一時間只能種一塊茶園，收成後才能種下一款。<br>
-    ・茶款資料參考茶香四溢官網，價格以官網為準。</p>
-    <button class="btn ghost" style="width:100%" onclick="intro(0)">重看新手導覽</button></div>
-  </section>`;
-}
-const INTRO=[
-  ['🏞️','歡迎來到高山茶園','從租地、種苗一路做到焙火包裝，親手種出一包台灣高山茶。'],
-  ['🪙','每一關都要買配件','先儲值茶幣，每道工序買好配件才能進行。'],
-  ['🐛','照顧得好，品質就好','點掉雜草和害蟲、採嫩葉、抓準火候，品質越高等級越好。'],
-  ['🍵','收成後，出貨或轉賣','茶葉可以寄到家，也可以依品質轉賣換茶幣、提領現金。'],
-];
-function intro(i){
-  const [ic,ti,tx]=INTRO[i],last=i===INTRO.length-1;
-  sheet(`<div style="text-align:center;padding:8px 4px"><div style="font-size:64px">${ic}</div><h2>${ti}</h2><p>${tx}</p>
-    <div style="display:flex;justify-content:center;gap:6px;margin:12px 0">${INTRO.map((_,k)=>`<i style="width:8px;height:8px;border-radius:4px;background:${k===i?'var(--leaf)':'var(--line)'}"></i>`).join('')}</div>
-    <button class="btn" style="width:100%" onclick="${last?"S.seenIntro=1;save();closeSheet()":`intro(${i+1})`}">${last?'開始種茶':'下一步'}</button>
-    ${last?'':`<p><a href="#" onclick="S.seenIntro=1;save();closeSheet();return false" class="mute">略過</a></p>`}</div>`);
-}
-
-render();
-if(!S.seenIntro)intro(0);
+render();if(!S.seenIntro)intro(0);
 </script>
 </body>
 </html>
